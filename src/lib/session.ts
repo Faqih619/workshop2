@@ -44,3 +44,4 @@ export async function resolveUserSession(
 
 export const resolveEmployerSession = () => resolveUserSession("employer");
 export const resolveStudentSession = () => resolveUserSession("student");
+export const resolveAdminSession = () => resolveUserSession("admin");
