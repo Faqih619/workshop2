@@ -235,7 +235,8 @@ export default function EmployerApplicantsPage() {
             .from("ai_analysis")
             .select("student_id, opportunity_id, compatibility_score")
             .in("student_id", studentIds)
-            .in("opportunity_id", oppIds),
+            .in("opportunity_id", oppIds)
+            .order("generated_at", { ascending: true }),
         ]);
 
         if (cancelled) return;
