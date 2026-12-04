@@ -49,12 +49,16 @@ export default function LoginPage() {
 
       const userRole = dbUser?.role ?? data.user.user_metadata?.role;
 
-      if (dbError || !dbUser || (userRole !== "student" && userRole !== "employer")) {
+      if (
+        dbError ||
+        !dbUser ||
+        (userRole !== "student" && userRole !== "employer" && userRole !== "admin")
+      ) {
         await supabase.auth.signOut();
         throw new Error("Account record not found or invalid role.");
       }
 
-      if (userRole !== role) {
+      if (userRole !== "admin" && userRole !== role) {
         await supabase.auth.signOut();
         throw new Error(
           `This account is registered as ${userRole}. Please select ${userRole}.`
@@ -71,7 +75,9 @@ export default function LoginPage() {
       );
 
       router.push(
-        userRole === "employer"
+        userRole === "admin"
+          ? "/admin/dashboard"
+          : userRole === "employer"
           ? "/employer/dashboard"
           : "/student/dashboard"
       );
