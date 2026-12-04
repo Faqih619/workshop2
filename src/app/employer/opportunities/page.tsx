@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { resolveEmployerSession } from "@/lib/session";
 
 type Opportunity = {
   opportunity_id: string;
@@ -43,22 +44,11 @@ export default function EmployerOpportunities() {
 
     const loadOpportunities = async () => {
       try {
-        const storedSession = localStorage.getItem("skillbridge_user");
+        const employer = await resolveEmployerSession();
 
-        if (!storedSession) {
+        if (!employer) {
           if (!cancelled) {
-            setErrorMessage("Please log in to view your opportunities.");
-            setOpportunities([]);
-            setLoading(false);
-          }
-          return;
-        }
-
-        const employer = JSON.parse(storedSession);
-
-        if (!employer.user_id || employer.role !== "employer") {
-          if (!cancelled) {
-            setErrorMessage("Invalid employer session.");
+            setErrorMessage("Please log in with an employer account to view your opportunities.");
             setOpportunities([]);
             setLoading(false);
           }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import { resolveStudentSession } from "@/lib/session";
 import Link from "next/link";
 
 type OpportunitySkill = {
@@ -66,8 +67,7 @@ export default function StudentOpportunities() {
       setLoading(true);
       setError(null);
 
-      const storedUser = localStorage.getItem("skillbridge_user");
-      const currentUser = storedUser ? JSON.parse(storedUser) : null;
+      const currentUser = await resolveStudentSession();
       const currentUserId = currentUser?.user_id ?? "guest";
 
       const [oppsResult, savedResult] = await Promise.all([
@@ -220,8 +220,7 @@ export default function StudentOpportunities() {
   };
 
   const handleToggleSave = async (opportunityId: string) => {
-    const storedUser = localStorage.getItem("skillbridge_user");
-    const currentUser = storedUser ? JSON.parse(storedUser) : null;
+    const currentUser = await resolveStudentSession();
     const currentUserId = currentUser?.user_id;
 
     if (!currentUserId) return;

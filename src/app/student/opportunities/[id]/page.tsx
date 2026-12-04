@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { resolveStudentSession } from "@/lib/session";
 import Link from "next/link";
 
 type OpportunitySkill = {
@@ -63,8 +64,7 @@ export default function OpportunityDetailPage() {
         return;
       }
 
-      const storedUser = localStorage.getItem("skillbridge_user");
-      const currentUser = storedUser ? JSON.parse(storedUser) : null;
+      const currentUser = await resolveStudentSession();
       const currentUserId = currentUser?.user_id;
 
       const [profileRes, appRes] = await Promise.all([
@@ -105,8 +105,7 @@ export default function OpportunityDetailPage() {
   const handleApply = async () => {
     if (opportunity?.status !== "open") return;
 
-    const storedUser = localStorage.getItem("skillbridge_user");
-    const currentUser = storedUser ? JSON.parse(storedUser) : null;
+    const currentUser = await resolveStudentSession();
     const currentUserId = currentUser?.user_id;
 
     if (!currentUserId) {
