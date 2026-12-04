@@ -17,12 +17,7 @@ import {
   BriefcaseBusiness,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
-
-type EmployerSession = {
-  user_id: string;
-  email?: string;
-  role: string;
-};
+import { resolveEmployerSession } from "@/lib/session";
 
 type RequiredSkill = {
   skill_id: string;
@@ -117,38 +112,6 @@ const formatDate = (date: string) => {
     year: "numeric",
   });
 };
-
-async function resolveEmployerSession(): Promise<EmployerSession | null> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (user?.email) {
-    const { data: dbUser } = await supabase
-      .from("users")
-      .select("user_id, email, role")
-      .eq("email", user.email)
-      .maybeSingle();
-
-    if (dbUser && dbUser.role === "employer") {
-      return dbUser as EmployerSession;
-    }
-  }
-
-  try {
-    const stored = localStorage.getItem("skillbridge_user");
-    if (stored) {
-      const parsed = JSON.parse(stored) as EmployerSession;
-      if (parsed.user_id && parsed.role === "employer") {
-        return parsed;
-      }
-    }
-  } catch {
-    // Ignore malformed local storage
-  }
-
-  return null;
-}
 
 export default function EmployerApplicantsPage() {
   const [opportunities, setOpportunities] = useState<EmployerOpportunity[]>([]);

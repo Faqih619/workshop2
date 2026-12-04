@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { resolveEmployerSession } from "@/lib/session";
 
 type Skill = {
   skill_id: string;
@@ -14,12 +15,6 @@ type SelectedSkill = {
   skill_id: string;
   skill_name: string;
   required_level: number;
-};
-
-type EmployerSession = {
-  user_id: string;
-  email?: string;
-  role: string;
 };
 
 type OpportunityForm = {
@@ -69,6 +64,20 @@ const inputClass =
 
 const labelClass = "text-sm font-medium text-slate-700";
 
+type OpportunityCategory = {
+  slug: string;
+  label: string;
+};
+
+const DEFAULT_OPPORTUNITY_CATEGORIES: OpportunityCategory[] = [
+  { slug: "internship", label: "Internship" },
+  { slug: "graduate_role", label: "Graduate Role" },
+  { slug: "micro_internship", label: "Micro-internship" },
+  { slug: "hackathon", label: "Hackathon" },
+  { slug: "recruitment_drive", label: "Recruitment Drive" },
+  { slug: "networking_event", label: "Networking Event" },
+];
+
 const sectionClass =
   "rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
 
@@ -76,6 +85,7 @@ export default function CreateOpportunity() {
   const router = useRouter();
 
   const [form, setForm] = useState<OpportunityForm>(initialForm);
+  const [categories, setCategories] = useState<OpportunityCategory[]>(DEFAULT_OPPORTUNITY_CATEGORIES);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [selectedSkills, setSelectedSkills] = useState<SelectedSkill[]>([]);
   const [skillSearch, setSkillSearch] = useState("");
@@ -92,26 +102,37 @@ export default function CreateOpportunity() {
   const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
-    const loadSkills = async () => {
+    const loadReferenceData = async () => {
       setToday(new Date().toISOString().split("T")[0]);
       setLoadingSkills(true);
 
-      const { data, error } = await supabase
-        .from("skill")
-        .select("skill_id, skill_name, category")
-        .order("category", { ascending: true })
-        .order("skill_name", { ascending: true });
+      const [skillsRes, categoriesRes] = await Promise.all([
+        supabase
+          .from("skill")
+          .select("skill_id, skill_name, category")
+          .order("category", { ascending: true })
+          .order("skill_name", { ascending: true }),
+        supabase
+          .from("opportunity_category")
+          .select("slug, label")
+          .eq("is_active", true)
+          .order("label", { ascending: true }),
+      ]);
 
-      if (error) {
-        setErrorMessage(`Unable to load skills: ${error.message}`);
+      if (skillsRes.error) {
+        setErrorMessage(`Unable to load skills: ${skillsRes.error.message}`);
       } else {
-        setSkills(data ?? []);
+        setSkills(skillsRes.data ?? []);
+      }
+
+      if (!categoriesRes.error && categoriesRes.data && categoriesRes.data.length > 0) {
+        setCategories(categoriesRes.data as OpportunityCategory[]);
       }
 
       setLoadingSkills(false);
     };
 
-    loadSkills();
+    loadReferenceData();
   }, []);
 
   useEffect(() => {
@@ -127,12 +148,9 @@ export default function CreateOpportunity() {
       setErrorMessage("");
 
       try {
-        const storedSession = localStorage.getItem("skillbridge_user");
-        if (!storedSession) throw new Error("Please log in to edit this opportunity.");
-
-        const employer = JSON.parse(storedSession) as EmployerSession;
-        if (!employer.user_id || employer.role !== "employer") {
-          throw new Error("Invalid employer session.");
+        const employer = await resolveEmployerSession();
+        if (!employer) {
+          throw new Error("Please log in with an employer account to edit this opportunity.");
         }
 
         const { data: opportunity, error } = await supabase
@@ -277,20 +295,8 @@ export default function CreateOpportunity() {
       return;
     }
 
-    let employer: EmployerSession | null = null;
-    try {
-      const storedSession = localStorage.getItem("skillbridge_user");
-      if (!storedSession) {
-        setErrorMessage("Please log in before publishing an opportunity.");
-        return;
-      }
-      employer = JSON.parse(storedSession) as EmployerSession;
-    } catch {
-      setErrorMessage("Your login session is invalid. Please log in again.");
-      return;
-    }
-
-    if (!employer.user_id || employer.role !== "employer") {
+    const employer = await resolveEmployerSession();
+    if (!employer) {
       setErrorMessage("Only logged-in employers can publish opportunities.");
       return;
     }
@@ -456,12 +462,11 @@ export default function CreateOpportunity() {
                     onChange={(e) => updateField("opportunity_type", e.target.value)}
                   >
                     <option value="">Select type</option>
-                    <option value="internship">Internship</option>
-                    <option value="graduate_role">Graduate Role</option>
-                    <option value="micro_internship">Micro-internship</option>
-                    <option value="hackathon">Hackathon</option>
-                    <option value="recruitment_drive">Recruitment Drive</option>
-                    <option value="networking_event">Networking Event</option>
+                    {categories.map((cat) => (
+                      <option key={cat.slug} value={cat.slug}>
+                        {cat.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
