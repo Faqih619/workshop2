@@ -468,11 +468,7 @@ export default function StudentDashboard() {
       {/* HEADER */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm text-slate-500">
-            Student Workspace / Dashboard
-          </p>
-
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             {getGreeting()}, {studentName}
           </h1>
 

@@ -244,8 +244,7 @@ export default function EmployerDashboard() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-slate-500">Employer / Dashboard</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-slate-900">
             {loading ? "Employer Dashboard" : `Welcome back, ${companyName}`}
           </h1>
           <p className="mt-1 text-sm text-slate-500">

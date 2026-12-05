@@ -449,8 +449,7 @@ export default function EmployerApplicantsPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-slate-500">Employer / View Applicants</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">View Applicants</h1>
+          <h1 className="text-2xl font-bold text-slate-900">View Applicants</h1>
           <p className="mt-1 text-sm text-slate-500">
             Review student applications across your opportunities, inspect candidate profiles, and make hiring decisions.
           </p>
