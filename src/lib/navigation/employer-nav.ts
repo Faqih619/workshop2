@@ -2,6 +2,7 @@
 import {
   LayoutDashboard,
   BriefcaseBusiness,
+  Building2,
   UserRound,
   BadgeCheck,
   Star,
@@ -14,6 +15,11 @@ export const employerNavigation: NavigationItem[] = [
     name: "Employer Dashboard",
     href: "/employer/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    name: "Company Profile",
+    href: "/employer/profile",
+    icon: Building2,
   },
   {
     name: "Manage Opportunities",
