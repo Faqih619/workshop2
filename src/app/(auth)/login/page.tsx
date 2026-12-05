@@ -43,7 +43,7 @@ export default function LoginPage() {
 
       const { data: dbUser, error: dbError } = await supabase
         .from("users")
-        .select("user_id, role")
+        .select("user_id, role, account_status")
         .eq("email", cleanEmail)
         .single();
 
@@ -56,6 +56,20 @@ export default function LoginPage() {
       ) {
         await supabase.auth.signOut();
         throw new Error("Account record not found or invalid role.");
+      }
+
+      const accountStatus = dbUser.account_status ?? "active";
+      if (accountStatus === "pending") {
+        await supabase.auth.signOut();
+        throw new Error("Your employer account is pending admin approval.");
+      }
+      if (accountStatus === "rejected") {
+        await supabase.auth.signOut();
+        throw new Error("Your account registration was rejected by an administrator.");
+      }
+      if (accountStatus === "deactivated") {
+        await supabase.auth.signOut();
+        throw new Error("This account has been deactivated. Please contact an administrator.");
       }
 
       if (userRole !== "admin" && userRole !== role) {
