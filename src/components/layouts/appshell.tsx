@@ -10,9 +10,10 @@ import { supabase } from "@/lib/supabase/client";
 
 import { studentNavigation } from "@/lib/navigation/student-nav";
 import { employerNavigation } from "@/lib/navigation/employer-nav";
+import { hrNavigation } from "@/lib/navigation/hr-nav";
 import { adminNavigation } from "@/lib/navigation/admin-nav";
 
-type UserRole = "student" | "employer" | "admin";
+type UserRole = "student" | "employer" | "hr" | "admin";
 
 interface AppShellProps {
   role: UserRole;
@@ -31,6 +32,12 @@ const workspaceConfig = {
     institutionName: "Company Workspace",
     accountName: "Employer Account",
     accountEmail: "employer@company.com",
+  },
+  hr: {
+    workspaceLabel: "Company HR Workspace",
+    institutionName: "Organization Administration",
+    accountName: "Company HR Admin",
+    accountEmail: "hr@skillbridge.my",
   },
   admin: {
     workspaceLabel: "Admin Workspace",
@@ -51,7 +58,9 @@ function ShellContent({ role, children }: AppShellProps) {
       ? studentNavigation
       : role === "employer"
         ? employerNavigation
-        : adminNavigation;
+        : role === "hr"
+          ? hrNavigation
+          : adminNavigation;
 
   const config = workspaceConfig[role];
 

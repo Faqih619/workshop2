@@ -36,13 +36,21 @@ export default function Home() {
           your career goals.
         </p>
 
-        <div className="mt-8 flex gap-4">
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
             href="/register"
             className="rounded-lg bg-blue-600 px-6 py-3
             font-semibold hover:bg-blue-700"
           >
             Get Started
+          </Link>
+
+          <Link
+            href="/register-company"
+            className="rounded-lg border border-blue-500/60 bg-blue-500/10
+            px-6 py-3 font-semibold text-blue-300 hover:bg-blue-500/20"
+          >
+            Register Your Company
           </Link>
 
           <Link

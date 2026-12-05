@@ -16,9 +16,10 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { resolveAdminSession } from "@/lib/session";
+import { loadB2BState, updateMockStaffStatus } from "@/lib/mock-b2b-store";
 
 type AccountStatus = "active" | "pending" | "rejected" | "deactivated";
-type UserTab = "all" | "pending_employers" | "student" | "employer" | "deactivated";
+type UserTab = "all" | "pending_employers" | "student" | "hr" | "employer" | "deactivated";
 
 type UserRecord = {
   user_id: string;
@@ -26,6 +27,7 @@ type UserRecord = {
   role: string;
   account_status: AccountStatus;
   created_at: string;
+  isMock?: boolean;
   profile: {
     full_name: string | null;
     university: string | null;
@@ -47,10 +49,11 @@ const statusStyles: Record<AccountStatus, { label: string; badge: string }> = {
   deactivated: { label: "Deactivated", badge: "bg-slate-100 text-slate-600" },
 };
 
-const roleStyles: Record<string, string> = {
-  student: "bg-blue-50 text-blue-700",
-  employer: "bg-indigo-50 text-indigo-700",
-  admin: "bg-purple-50 text-purple-700",
+const roleStyles: Record<string, { label: string; cls: string }> = {
+  student: { label: "Student", cls: "bg-blue-50 text-blue-700" },
+  hr: { label: "Company HR", cls: "bg-teal-50 text-teal-700" },
+  employer: { label: "Employer", cls: "bg-indigo-50 text-indigo-700" },
+  admin: { label: "Admin", cls: "bg-purple-50 text-purple-700" },
 };
 
 const formatDate = (date: string) => {
@@ -133,7 +136,33 @@ export default function AdminUsers() {
           };
         });
 
-        setUsers(merged);
+        const b2b = loadB2BState();
+        const companyNameMap = new Map(
+          b2b.companies.map((c) => [c.company_id, c.company_name])
+        );
+        const existingEmails = new Set(merged.map((u) => u.email.toLowerCase()));
+        const mockUsers: UserRecord[] = b2b.staff
+          .filter((s) => !existingEmails.has(s.email.toLowerCase()))
+          .map((s) => ({
+            user_id: s.staff_member_id,
+            email: s.email,
+            role: s.role === "hr_admin" ? "hr" : "employer",
+            account_status: s.status,
+            created_at: s.created_at,
+            isMock: true,
+            profile: {
+              full_name: s.full_name,
+              university: null,
+              faculty: null,
+              academic_year: null,
+              matric_no: null,
+              company_name: companyNameMap.get(s.company_id) ?? "Partner Company",
+              staff_no: s.staff_no,
+              bio_summary: `${s.job_title} (B2B Prototype Account)`,
+            },
+          }));
+
+        setUsers([...mockUsers, ...merged]);
       } catch (err) {
         if (!cancelled) {
           setErrorMessage(
@@ -155,9 +184,10 @@ export default function AdminUsers() {
     () => ({
       all: users.length,
       pending_employers: users.filter(
-        (u) => u.role === "employer" && u.account_status === "pending"
+        (u) => (u.role === "employer" || u.role === "hr") && u.account_status === "pending"
       ).length,
       student: users.filter((u) => u.role === "student").length,
+      hr: users.filter((u) => u.role === "hr").length,
       employer: users.filter((u) => u.role === "employer").length,
       deactivated: users.filter(
         (u) => u.account_status === "deactivated" || u.account_status === "rejected"
@@ -170,9 +200,13 @@ export default function AdminUsers() {
     let list = [...users];
 
     if (tab === "pending_employers") {
-      list = list.filter((u) => u.role === "employer" && u.account_status === "pending");
+      list = list.filter(
+        (u) => (u.role === "employer" || u.role === "hr") && u.account_status === "pending"
+      );
     } else if (tab === "student") {
       list = list.filter((u) => u.role === "student");
+    } else if (tab === "hr") {
+      list = list.filter((u) => u.role === "hr");
     } else if (tab === "employer") {
       list = list.filter((u) => u.role === "employer");
     } else if (tab === "deactivated") {
@@ -231,6 +265,25 @@ export default function AdminUsers() {
     setErrorMessage("");
     setActionMessage("");
 
+    if (target.isMock) {
+      updateMockStaffStatus(target.user_id, nextStatus);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.user_id === target.user_id ? { ...u, account_status: nextStatus } : u
+        )
+      );
+      setSelectedUser((prev) =>
+        prev && prev.user_id === target.user_id
+          ? { ...prev, account_status: nextStatus }
+          : prev
+      );
+      setActionMessage(
+        `Prototype account for ${target.email} updated to ${statusStyles[nextStatus].label}.`
+      );
+      setUpdatingId(null);
+      return;
+    }
+
     const { error } = await supabase
       .from("users")
       .update({ account_status: nextStatus })
@@ -261,6 +314,7 @@ export default function AdminUsers() {
     { key: "all", label: "All Users", count: counts.all },
     { key: "pending_employers", label: "Pending Employers", count: counts.pending_employers },
     { key: "student", label: "Students", count: counts.student },
+    { key: "hr", label: "Company HR", count: counts.hr },
     { key: "employer", label: "Employers", count: counts.employer },
     { key: "deactivated", label: "Deactivated / Rejected", count: counts.deactivated },
   ];
@@ -373,15 +427,15 @@ export default function AdminUsers() {
                       </td>
                       <td className="px-3 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                            roleStyles[u.role] ?? "bg-slate-100 text-slate-700"
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            roleStyles[u.role]?.cls ?? "bg-slate-100 text-slate-700"
                           }`}
                         >
-                          {u.role}
+                          {roleStyles[u.role]?.label ?? u.role}
                         </span>
                       </td>
                       <td className="px-3 py-4 text-sm text-slate-600">
-                        {u.role === "employer"
+                        {u.role === "employer" || u.role === "hr"
                           ? u.profile.company_name || "—"
                           : u.role === "student"
                           ? u.profile.university || "—"
@@ -503,11 +557,11 @@ export default function AdminUsers() {
             <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
-                    roleStyles[selectedUser.role] ?? "bg-slate-100 text-slate-700"
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    roleStyles[selectedUser.role]?.cls ?? "bg-slate-100 text-slate-700"
                   }`}
                 >
-                  {selectedUser.role}
+                  {roleStyles[selectedUser.role]?.label ?? selectedUser.role}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -531,7 +585,7 @@ export default function AdminUsers() {
                   </p>
                 </div>
 
-                {selectedUser.role === "employer" ? (
+                {selectedUser.role === "employer" || selectedUser.role === "hr" ? (
                   <>
                     <div className="rounded-lg border border-slate-200 p-3">
                       <p className="flex items-center gap-1.5 text-xs text-slate-400">
