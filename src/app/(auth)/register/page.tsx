@@ -68,6 +68,16 @@ export default function RegisterPage() {
         .eq("email", cleanEmail)
         .single();
 
+      if (role === "employer" && dbUser) {
+        await supabase
+          .from("users")
+          .update({ account_status: "pending" })
+          .eq("user_id", dbUser.user_id);
+        await supabase.auth.signOut();
+        setMessage("Employer account created! Your account is pending admin approval before you can sign in.");
+        return;
+      }
+
       if (data.session && dbUser) {
         localStorage.setItem(
           "skillbridge_user",
