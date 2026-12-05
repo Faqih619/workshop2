@@ -398,8 +398,7 @@ export default function CreateOpportunity() {
       {/* Page heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-slate-500">Employer / Opportunities / Create</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-slate-900">
             {isEditing ? "Edit Opportunity" : "Publish an Opportunity"}
           </h1>
           <p className="mt-1 text-sm text-slate-500">

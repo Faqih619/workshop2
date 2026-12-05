@@ -368,10 +368,7 @@ export default function StudentProfilePage() {
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm text-slate-500">
-            Student workspace / Profile &amp; Skill Matrix
-          </p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             Profile &amp; Skill Matrix
           </h1>
           <p className="mt-1 text-sm text-slate-500">

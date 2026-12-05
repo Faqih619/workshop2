@@ -220,8 +220,7 @@ export default function EmployerOpportunities() {
       {/* Heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-slate-500">Employer / Opportunities</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">Manage Opportunities</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Manage Opportunities</h1>
           <p className="mt-1 text-sm text-slate-500">Create, edit and manage your published opportunities and drafts.</p>
         </div>
         <button
