@@ -150,8 +150,7 @@ export default function AdminDashboard() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-10">
       <div>
-        <p className="text-sm text-slate-500">Admin / Dashboard</p>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Admin Dashboard</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Admin Dashboard</h1>
         <p className="mt-1 text-sm text-slate-500">
           Central oversight for user accounts, opportunity moderation, and platform master data.
         </p>

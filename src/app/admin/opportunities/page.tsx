@@ -306,8 +306,7 @@ export default function AdminOpportunities() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-10">
       <div>
-        <p className="text-sm text-slate-500">Admin / Opportunities</p>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Opportunity Moderation</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Opportunity Moderation</h1>
         <p className="mt-1 text-sm text-slate-500">
           Review listings across all employers, close inactive posts, or remove policy-violating opportunities.
         </p>

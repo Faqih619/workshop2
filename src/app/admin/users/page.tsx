@@ -271,8 +271,7 @@ export default function AdminUsers() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-10">
       <div>
-        <p className="text-sm text-slate-500">Admin / User Management</p>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">User Management</h1>
+        <h1 className="text-2xl font-bold text-slate-900">User Management</h1>
         <p className="mt-1 text-sm text-slate-500">
           Review accounts, approve or reject employer registrations, and manage user access.
         </p>
