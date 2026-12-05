@@ -1,355 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/client";
-
-type RequiredSkillItem = {
-  skill: string;
-  required_level: number;
-};
-
-type Opportunity = {
-  opportunity_id: string;
-  title: string;
-  department: string | null;
-  opportunity_type: string | null;
-  description: string | null;
-  qualifications?: string | null;
-  required_skills: RequiredSkillItem[];
-};
-
-type StudentSkill = {
-  skill: string;
-  level: number;
-};
-
-type SkillComparison = {
-  skill: string;
-  userLevel: number;
-  requiredLevel: number;
-};
-
-type ActionStep = {
-  title: string;
-  description: string;
-};
-
-type LearningResource = {
-  title: string;
-  meta: string;
-  skill: string;
-  time: string;
-  priority: string;
-  actionLabel: string;
-  url: string;
-};
-
-type AnalysisView = {
-  opportunityId: string;
-  roleTitle: string;
-  companyAndType: string;
-  currentMatch: number;
-  potentialMatch: number;
-  skillGapsCount: number;
-  updatedAt: string;
-  skillsComparison: SkillComparison[];
-  actionPlan: {
-    priorityLabel: string;
-    steps: ActionStep[];
-    estimatedHours: number;
-  };
-  recommendedResources: LearningResource[];
-};
-
-// Handles both numbers ("3") and words ("Intermediate") from user_skill.proficiency_level
-function mapLevelToNumber(level: string | number | null | undefined): number {
-  if (typeof level === "number") return level;
-  if (!level) return 1;
-  const parsed = Number(level);
-  if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 5) return parsed;
-  const lower = level.toLowerCase();
-  if (lower.includes("beginner")) return 2;
-  if (lower.includes("intermediate")) return 3;
-  if (lower.includes("advanced")) return 4;
-  if (lower.includes("expert")) return 5;
-  return 2;
-}
+import { useSkillGapAnalysis } from "./useSkillGapAnalysis";
 
 export default function StudentAIAnalysis() {
-  const [view, setView] = useState<AnalysisView | null>(null);
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [studentSkills, setStudentSkills] = useState<StudentSkill[]>([]);
-  const [studentId, setStudentId] = useState<string | null>(null);
-
-  const [isPageLoading, setIsPageLoading] = useState(true);
-  const [showRoleModal, setShowRoleModal] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [statusNote, setStatusNote] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function loadInitialData() {
-      try {
-        // 1. Find logged-in user (Supabase Auth or localStorage fallback)
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        let authId = user?.id ?? null;
-        let authEmail = user?.email ?? null;
-
-        if (!authId) {
-          const stored = localStorage.getItem("skillbridge_user");
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            authId = parsed.user_id ?? null;
-            authEmail = parsed.email ?? null;
-          }
-        }
-
-        // Match against `users` table so we get the exact user_id used by foreign keys
-        let activeStudentId = authId;
-        if (authId || authEmail) {
-          const filters = [
-            authId ? `user_id.eq.${authId}` : null,
-            authEmail ? `email.eq.${authEmail}` : null,
-          ]
-            .filter(Boolean)
-            .join(",");
-
-          const { data: userRow } = await supabase
-            .from("users")
-            .select("user_id")
-            .or(filters)
-            .maybeSingle();
-
-          if (userRow?.user_id) {
-            activeStudentId = userRow.user_id;
-          }
-        }
-
-        if (activeStudentId) {
-          setStudentId(activeStudentId);
-        }
-
-        // 2. Load opportunities, opportunity_skill, and skill master table together
-        const [
-          { data: oppRows, error: oppError },
-          { data: oppSkillRows },
-          { data: skillRows },
-        ] = await Promise.all([
-          supabase
-            .from("opportunity")
-            .select("*")
-            .eq("status", "open")
-            .order("created_at", { ascending: false })
-            .limit(20),
-          supabase
-            .from("opportunity_skill")
-            .select("opportunity_id, skill_id, required_level"),
-          supabase.from("skill").select("skill_id, skill_name"),
-        ]);
-
-        if (oppError) {
-          console.error("Failed loading opportunities:", oppError.message);
-        }
-
-        // Build lookup map: skill_id -> skill_name
-        const skillNameMap = new Map<string, string>();
-        (skillRows || []).forEach((s: { skill_id: string; skill_name: string }) => {
-          skillNameMap.set(s.skill_id, s.skill_name);
-        });
-
-        // Attach required_skills array to each opportunity
-        const formattedOpps: Opportunity[] = (oppRows || []).map((opp: any) => {
-          const matchedSkills = (oppSkillRows || [])
-            .filter((os: any) => os.opportunity_id === opp.opportunity_id)
-            .map((os: any) => ({
-              skill: skillNameMap.get(os.skill_id) || os.skill_id,
-              required_level: Number(os.required_level) || 1,
-            }));
-
-          return {
-            opportunity_id: opp.opportunity_id,
-            title: opp.title,
-            department: opp.department ?? null,
-            opportunity_type: opp.opportunity_type ?? null,
-            description: opp.description ?? null,
-            qualifications: opp.qualifications ?? null,
-            required_skills: matchedSkills,
-          };
-        });
-
-        setOpportunities(formattedOpps);
-
-        // 3. Load student's skills from `user_skill` + latest saved `ai_analysis`
-        if (activeStudentId) {
-          const { data: userSkillRows } = await supabase
-            .from("user_skill")
-            .select("skill_id, proficiency_level")
-            .eq("user_id", activeStudentId);
-
-          if (userSkillRows && userSkillRows.length > 0) {
-            setStudentSkills(
-              userSkillRows.map((us: any) => ({
-                skill: skillNameMap.get(us.skill_id) || us.skill_id,
-                level: mapLevelToNumber(us.proficiency_level),
-              }))
-            );
-          }
-
-          const { data: saved } = await supabase
-            .from("ai_analysis")
-            .select("*")
-            .eq("student_id", activeStudentId)
-            .order("generated_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
-          if (saved && saved.missing_skills && saved.recommended_learning_path) {
-            const matchedOpp = formattedOpps.find(
-              (o) => o.opportunity_id === saved.opportunity_id
-            );
-
-            setView({
-              opportunityId: saved.opportunity_id,
-              roleTitle: matchedOpp?.title || "Target Opportunity",
-              companyAndType: matchedOpp
-                ? `${matchedOpp.department || "Partner Organization"} · ${matchedOpp.opportunity_type || "Opportunity"}`
-                : "Saved AI Analysis",
-              currentMatch: Number(saved.compatibility_score) || 0,
-              potentialMatch: saved.missing_skills.potentialMatch || 0,
-              skillGapsCount: saved.missing_skills.skillGapsCount || 0,
-              updatedAt: new Date(saved.generated_at).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              }),
-              skillsComparison: saved.missing_skills.skillsComparison || [],
-              actionPlan: saved.recommended_learning_path.actionPlan,
-              recommendedResources:
-                saved.recommended_learning_path.recommendedResources || [],
-            });
-          }
-        }
-      } finally {
-        setIsPageLoading(false);
-      }
-    }
-
-    loadInitialData();
-  }, []);
-
-  async function handleSelectRole(opp: Opportunity, forceRefresh = false) {
-    setShowRoleModal(false);
-    setErrorMsg(null);
-    setStatusNote(null);
-    setIsAnalyzing(true);
-
-    try {
-      // Check Supabase cache first (FR-35)
-      if (studentId && !forceRefresh) {
-        const { data: cached } = await supabase
-          .from("ai_analysis")
-          .select("*")
-          .eq("student_id", studentId)
-          .eq("opportunity_id", opp.opportunity_id)
-          .order("generated_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (cached && cached.missing_skills && cached.recommended_learning_path) {
-          setView({
-            opportunityId: opp.opportunity_id,
-            roleTitle: opp.title,
-            companyAndType: `${opp.department || "Partner Organization"} · ${opp.opportunity_type || "Opportunity"}`,
-            currentMatch: Number(cached.compatibility_score) || 0,
-            potentialMatch: cached.missing_skills.potentialMatch || 0,
-            skillGapsCount: cached.missing_skills.skillGapsCount || 0,
-            updatedAt: new Date(cached.generated_at).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }),
-            skillsComparison: cached.missing_skills.skillsComparison || [],
-            actionPlan: cached.recommended_learning_path.actionPlan,
-            recommendedResources:
-              cached.recommended_learning_path.recommendedResources,
-          });
-          setStatusNote("Loaded from your saved analysis (0 AI credits used).");
-          setIsAnalyzing(false);
-          return;
-        }
-      }
-
-      // Call Gemini AI server route
-      const res = await fetch("/api/skill-gap", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentSkills,
-          opportunity: opp,
-        }),
-      });
-
-      const aiResult = await res.json();
-      if (!res.ok) {
-        throw new Error(aiResult.error || "Failed to run AI analysis.");
-      }
-
-      const todayLabel = new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-
-      setView({
-        opportunityId: opp.opportunity_id,
-        roleTitle: opp.title,
-        companyAndType: `${opp.department || "Partner Organization"} · ${opp.opportunity_type || "Opportunity"}`,
-        currentMatch: aiResult.currentMatch,
-        potentialMatch: aiResult.potentialMatch,
-        skillGapsCount: aiResult.skillGapsCount,
-        updatedAt: todayLabel,
-        skillsComparison: aiResult.skillsComparison,
-        actionPlan: aiResult.actionPlan,
-        recommendedResources: aiResult.recommendedResources,
-      });
-
-      // Save to Supabase ai_analysis
-      if (studentId) {
-        const { error: saveError } = await supabase.from("ai_analysis").insert({
-          ai_analysis_id: crypto.randomUUID(),
-          student_id: studentId,
-          opportunity_id: opp.opportunity_id,
-          compatibility_score: aiResult.currentMatch,
-          missing_skills: {
-            potentialMatch: aiResult.potentialMatch,
-            skillGapsCount: aiResult.skillGapsCount,
-            skillsComparison: aiResult.skillsComparison,
-          },
-          recommended_learning_path: {
-            actionPlan: aiResult.actionPlan,
-            recommendedResources: aiResult.recommendedResources,
-          },
-          generated_at: new Date().toISOString(),
-        });
-
-        if (saveError) {
-          console.warn("Could not save to ai_analysis:", saveError.message);
-        } else {
-          setStatusNote("Fresh Gemini AI analysis generated and saved!");
-        }
-      } else {
-        setStatusNote("Gemini AI analysis complete! (Sign in to save results to Supabase.)");
-      }
-    } catch (err: any) {
-      setErrorMsg(err.message || "Something went wrong.");
-    } finally {
-      setIsAnalyzing(false);
-    }
-  }
+  const {
+    view,
+    selectedOpp,
+    opportunities,
+    filteredModalOpps,
+    savedOppIds,
+    analyzedMap,
+    studentSkills,
+    isPageLoading,
+    showRoleModal,
+    setShowRoleModal,
+    modalSearch,
+    setModalSearch,
+    modalTab,
+    setModalTab,
+    isAnalyzing,
+    skillsOutdated,
+    errorMsg,
+    statusNote,
+    handleSelectRole,
+  } = useSkillGapAnalysis();
 
   return (
     <div className="space-y-6">
@@ -364,37 +39,66 @@ export default function StudentAIAnalysis() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowRoleModal(true)}
-          disabled={isAnalyzing}
-          className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
-        >
-          {isAnalyzing
-            ? "Analyzing with AI..."
-            : view
-            ? "Change target role"
-            : "Choose target role"}
-        </button>
+        <div className="flex items-center gap-2.5">
+          {selectedOpp && (
+            <button
+              type="button"
+              onClick={() => handleSelectRole(selectedOpp, true)}
+              disabled={isAnalyzing}
+              className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+            >
+              {isAnalyzing ? "Analyzing..." : "Re-analyze"}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowRoleModal(true)}
+            disabled={isAnalyzing}
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
+          >
+            {isAnalyzing
+              ? "Analyzing with AI..."
+              : view
+              ? "Change target role"
+              : "Choose target role"}
+          </button>
+        </div>
       </div>
 
-      {/* Reminder if user_skill is empty */}
+      {/* Banners */}
+      {!isPageLoading && skillsOutdated && selectedOpp && (
+        <div className="flex flex-col justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 sm:flex-row sm:items-center">
+          <span>
+            Your skills in Profile &amp; Skill Matrix have changed since this
+            analysis was saved.
+          </span>
+          <button
+            type="button"
+            onClick={() => handleSelectRole(selectedOpp, true)}
+            disabled={isAnalyzing}
+            className="font-semibold underline hover:text-amber-900"
+          >
+            Re-analyze now →
+          </button>
+        </div>
+      )}
+
       {!isPageLoading && studentSkills.length === 0 && (
         <div className="flex flex-col justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 sm:flex-row sm:items-center">
           <span>
-            No skills found in your profile yet. Add your skills in Profile &
+            No skills found in your profile yet. Add your skills in Profile &amp;
             Skill Matrix for more accurate AI match scores.
           </span>
           <Link
             href="/student/profile"
             className="font-semibold underline hover:text-amber-900"
           >
-            Go to Profile & Skill Matrix →
+            Go to Profile &amp; Skill Matrix →
           </Link>
         </div>
       )}
 
-      {/* Alerts */}
       {errorMsg && (
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {errorMsg}
@@ -406,6 +110,7 @@ export default function StudentAIAnalysis() {
         </div>
       )}
 
+      {/* Main Content */}
       {isPageLoading ? (
         <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
           Loading your AI skill gap analysis...
@@ -462,8 +167,16 @@ export default function StudentAIAnalysis() {
                 </p>
               </div>
 
-              <span className="rounded-md bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
-                {view.skillGapsCount} skill gaps
+              <span
+                className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                  view.skillGapsCount === 0
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-amber-50 text-amber-700"
+                }`}
+              >
+                {view.skillGapsCount === 0
+                  ? "Good to go!"
+                  : `${view.skillGapsCount} skill gaps`}
               </span>
             </div>
           </div>
@@ -549,7 +262,13 @@ export default function StudentAIAnalysis() {
                   Your focused action plan
                 </h3>
 
-                <span className="mt-3 inline-block rounded-md bg-amber-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-700">
+                <span
+                  className={`mt-3 inline-block rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
+                    view.skillGapsCount === 0
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-amber-50 text-amber-700"
+                  }`}
+                >
                   {view.actionPlan.priorityLabel}
                 </span>
 
@@ -575,12 +294,21 @@ export default function StudentAIAnalysis() {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
-                >
-                  + Add plan to milestones
-                </button>
+                {view.skillGapsCount === 0 ? (
+                  <Link
+                    href={`/student/opportunities/${view.opportunityId}`}
+                    className="mt-4 block w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-emerald-700"
+                  >
+                    Good to go — Apply now →
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                  >
+                    + Add plan to milestones
+                  </button>
+                )}
 
                 <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
                   AI recommendations guide your learning. They do not guarantee
@@ -610,6 +338,12 @@ export default function StudentAIAnalysis() {
               </a>
             </div>
 
+          {view.recommendedResources.length === 0 ? (
+            <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+              You&apos;re all set! You already meet all skill requirements for
+              this role — no extra learning resources needed.
+            </div>
+          ) : (
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-left">
                 <thead>
@@ -656,6 +390,7 @@ export default function StudentAIAnalysis() {
                 </tbody>
               </table>
             </div>
+          )}
           </div>
         </>
       )}
@@ -677,39 +412,94 @@ export default function StudentAIAnalysis() {
               </button>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Select an opportunity below to run Gemini AI skill-gap analysis.
+              Search open roles or jump straight to your saved or analyzed ones.
             </p>
 
+            <input
+              type="text"
+              value={modalSearch}
+              onChange={(e) => setModalSearch(e.target.value)}
+              placeholder="Search by role title, department, or skill..."
+              className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
+            />
+
+            <div className="mt-3 flex gap-2">
+              {[
+                { key: "all", label: `All Open (${opportunities.length})` },
+                { key: "saved", label: `Saved (${savedOppIds.length})` },
+                {
+                  key: "analyzed",
+                  label: `Analyzed (${Object.keys(analyzedMap).length})`,
+                },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() =>
+                    setModalTab(tab.key as "all" | "saved" | "analyzed")
+                  }
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    modalTab === tab.key
+                      ? "bg-blue-600 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
             <div className="mt-4 max-h-80 space-y-2.5 overflow-y-auto">
-              {opportunities.length === 0 ? (
+              {filteredModalOpps.length === 0 ? (
                 <p className="py-6 text-center text-sm text-slate-500">
-                  No open opportunities found in the database.
+                  No matching opportunities found.
                 </p>
               ) : (
-                opportunities.map((opp) => (
-                  <button
-                    key={opp.opportunity_id}
-                    type="button"
-                    onClick={() => handleSelectRole(opp)}
-                    className="w-full rounded-lg border border-slate-200 p-3.5 text-left transition hover:border-blue-500 hover:bg-blue-50/40"
-                  >
-                    <p className="text-sm font-semibold text-slate-900">
-                      {opp.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {opp.department || "Partner Organization"} ·{" "}
-                      {opp.opportunity_type || "Opportunity"}
-                    </p>
-                    {opp.required_skills.length > 0 && (
-                      <p className="mt-1.5 text-[11px] text-slate-400">
-                        Skills:{" "}
-                        {opp.required_skills
-                          .map((s) => `${s.skill} (Lv ${s.required_level})`)
-                          .join(", ")}
+                filteredModalOpps.map((opp) => {
+                  const isSaved = savedOppIds.includes(opp.opportunity_id);
+                  const savedScore = analyzedMap[opp.opportunity_id];
+
+                  return (
+                    <button
+                      key={opp.opportunity_id}
+                      type="button"
+                      onClick={() => handleSelectRole(opp)}
+                      className="w-full rounded-lg border border-slate-200 p-3.5 text-left transition hover:border-blue-500 hover:bg-blue-50/40"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-semibold text-slate-900">
+                          {opp.title}
+                        </p>
+                        <div className="flex shrink-0 gap-1.5">
+                          {isSaved && (
+                            <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700">
+                              Saved
+                            </span>
+                          )}
+                          {savedScore !== undefined && (
+                            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                              {savedScore}% match
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {opp.department || "Partner Organization"} ·{" "}
+                        {opp.opportunity_type || "Opportunity"}
                       </p>
-                    )}
-                  </button>
-                ))
+
+                      {opp.required_skills.length > 0 && (
+                        <p className="mt-1.5 text-[11px] text-slate-400">
+                          Skills:{" "}
+                          {opp.required_skills
+                            .map((s) => `${s.skill} (Lv ${s.required_level})`)
+                            .join(", ")}
+                        </p>
+                      )}
+                    </button>
+                  );
+                })
               )}
             </div>
           </div>
