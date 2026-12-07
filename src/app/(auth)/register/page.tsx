@@ -5,7 +5,6 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   Layers3,
-  GraduationCap,
   Building2,
   Eye,
   EyeOff,
@@ -13,11 +12,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 
-type Role = "student" | "employer";
-
 export default function RegisterPage() {
   const router = useRouter();
-  const [role, setRole] = useState<Role>("student");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -55,7 +51,7 @@ export default function RegisterPage() {
         email: cleanEmail,
         password,
         options: {
-          data: { role, full_name: fullName },
+          data: { role: "student", full_name: fullName },
         },
       });
 
@@ -68,16 +64,6 @@ export default function RegisterPage() {
         .eq("email", cleanEmail)
         .single();
 
-      if (role === "employer" && dbUser) {
-        await supabase
-          .from("users")
-          .update({ account_status: "pending" })
-          .eq("user_id", dbUser.user_id);
-        await supabase.auth.signOut();
-        setMessage("Employer account created! Your account is pending admin approval before you can sign in.");
-        return;
-      }
-
       if (data.session && dbUser) {
         localStorage.setItem(
           "skillbridge_user",
@@ -87,7 +73,7 @@ export default function RegisterPage() {
             role: dbUser.role,
           })
         );
-        router.push(role === "employer" ? "/employer/profile" : "/student/profile");
+        router.push("/student/profile");
         router.refresh();
         return;
       }
@@ -195,46 +181,23 @@ export default function RegisterPage() {
             </Link>
           </div>
 
-          <h1 className="text-3xl font-medium text-slate-800">Create your account</h1>
-          <p className="mb-8 mt-3 text-sm text-slate-500">A clearer career path starts here.</p>
+          <h1 className="text-3xl font-medium text-slate-800">Create your student account</h1>
+          <p className="mb-6 mt-3 text-sm text-slate-500">A clearer career path starts here.</p>
+
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+            <span className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 shrink-0 text-blue-600" />
+              Representing a company? Employer accounts are provisioned by Company HR.
+            </span>
+            <Link
+              href="/register-company"
+              className="shrink-0 font-semibold text-blue-600 hover:underline"
+            >
+              Register Company →
+            </Link>
+          </div>
 
           <form onSubmit={handleRegister} className="space-y-5">
-            <div>
-              <label className="mb-3 block text-xs font-semibold text-slate-800">I&apos;m joining as a</label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setRole("student")}
-                  className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${
-                    role === "student"
-                      ? "border-blue-600 bg-blue-50 text-blue-600"
-                      : "border-slate-200 text-slate-600 hover:border-slate-300"
-                  }`}
-                >
-                  <GraduationCap className="h-6 w-6 shrink-0" />
-                  <span>
-                    <strong className="block text-sm">Student</strong>
-                    <span className="mt-1 block text-xs text-slate-500">Discover &amp; grow</span>
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setRole("employer")}
-                  className={`flex items-center gap-3 rounded-lg border p-4 text-left transition ${
-                    role === "employer"
-                      ? "border-blue-600 bg-blue-50 text-blue-600"
-                      : "border-slate-200 text-slate-600 hover:border-slate-300"
-                  }`}
-                >
-                  <Building2 className="h-6 w-6 shrink-0" />
-                  <span>
-                    <strong className="block text-sm">Employer</strong>
-                    <span className="mt-1 block text-xs text-slate-500">Find your next hire</span>
-                  </span>
-                </button>
-              </div>
-            </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -270,7 +233,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="email" className="mb-2 block text-xs font-semibold text-slate-800">
-                {role === "student" ? "University email" : "Work email"}
+                University email
               </label>
               <input
                 id="email"

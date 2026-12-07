@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 
-export type UserRole = "student" | "employer" | "admin";
+export type UserRole = "student" | "employer" | "hr" | "admin";
 
 export type UserSession = {
   user_id: string;
@@ -44,4 +44,5 @@ export async function resolveUserSession(
 
 export const resolveEmployerSession = () => resolveUserSession("employer");
 export const resolveStudentSession = () => resolveUserSession("student");
+export const resolveHrSession = () => resolveUserSession("hr");
 export const resolveAdminSession = () => resolveUserSession("admin");

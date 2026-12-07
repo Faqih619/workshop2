@@ -891,19 +891,6 @@ export default function CreateOpportunity() {
                               </p>
                             </section>
                           )}
-
-                          {selectedSkills.length > 0 && (
-                            <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                              <h2 className="text-lg font-semibold text-gray-900">Required Skills</h2>
-                              <div className="mt-3 flex flex-wrap gap-2">
-                                {selectedSkills.map((skill) => (
-                                  <span key={skill.skill_id} className="rounded-lg bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-                                    {skill.skill_name} · L{skill.required_level}
-                                  </span>
-                                ))}
-                              </div>
-                            </section>
-                          )}
                         </div>
 
                         <aside className="space-y-6">
@@ -936,6 +923,41 @@ export default function CreateOpportunity() {
                               <p className="mt-1 text-sm font-medium text-gray-800">{form.open_positions || 1} slot(s)</p>
                             </div>
                           </div>
+
+                          <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                              <h3 className="font-semibold text-gray-900">Required Skills</h3>
+                              <span className="text-xs text-gray-400">Level 1–5</span>
+                            </div>
+                            {selectedSkills.length === 0 ? (
+                              <p className="mt-3 text-xs text-gray-500">
+                                No specific skill levels listed.
+                              </p>
+                            ) : (
+                              <div className="mt-4 space-y-3.5">
+                                {selectedSkills.map((skill) => (
+                                  <div key={skill.skill_id} className="space-y-1.5">
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="font-semibold text-gray-800">{skill.skill_name}</span>
+                                      <span className="font-medium text-blue-700">
+                                        L{skill.required_level} / 5
+                                      </span>
+                                    </div>
+                                    <div className="grid grid-cols-5 gap-1">
+                                      {[1, 2, 3, 4, 5].map((lvl) => (
+                                        <div
+                                          key={lvl}
+                                          className={`h-2 rounded-full ${
+                                            lvl <= skill.required_level ? "bg-blue-600" : "bg-gray-200"
+                                          }`}
+                                        />
+                                      ))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </section>
                         </aside>
                       </div>
                     </div>

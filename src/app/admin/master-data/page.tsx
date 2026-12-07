@@ -293,8 +293,7 @@ export default function AdminMasterData() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-10">
       <div>
-        <p className="text-sm text-slate-500">Admin / Master Data</p>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Master Data</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Master Data</h1>
         <p className="mt-1 text-sm text-slate-500">
           Manage platform-wide Opportunity Categories and Skills Tags.
         </p>

@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   BriefcaseBusiness,
+  Building2,
   Database,
   Users,
 } from "lucide-react";
@@ -17,6 +18,11 @@ export const adminNavigation: NavigationItem[] = [
     name: "User Management",
     href: "/admin/users",
     icon: Users,
+  },
+  {
+    name: "Companies",
+    href: "/admin/companies",
+    icon: Building2,
   },
   {
     name: "Opportunities",
