@@ -2,14 +2,16 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import {
-  Building2,
-  CheckCircle2,
-  ArrowRight,
-  ShieldCheck,
-  Layers3,
-} from "lucide-react";
-import { submitMockCompany, type MockCompany } from "@/lib/mock-b2b-store";
+import { Building2, CheckCircle2, Layers3 } from "lucide-react";
+import { supabase } from "@/lib/supabase/client";
+
+type SubmittedCompany = {
+  company_id: string;
+  company_name: string;
+  ssm_number: string;
+  contact_name: string | null;
+  contact_email: string | null;
+};
 
 export default function RegisterCompanyPage() {
   const [companyName, setCompanyName] = useState("");
@@ -19,10 +21,11 @@ export default function RegisterCompanyPage() {
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
-  const [submitted, setSubmitted] = useState<MockCompany | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState<SubmittedCompany | null>(null);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -31,17 +34,30 @@ export default function RegisterCompanyPage() {
       return;
     }
 
-    const created = submitMockCompany({
-      company_name: companyName.trim(),
-      ssm_number: ssmNumber.trim(),
-      industry: industry.trim() || "Technology",
-      website: website.trim() || "https://example.com.my",
-      contact_name: contactName.trim(),
-      contact_email: contactEmail.trim().toLowerCase(),
-      contact_phone: contactPhone.trim() || "+60 3-0000 0000",
-    });
+    setSubmitting(true);
+    const { data, error: insertError } = await supabase
+      .from("company")
+      .insert({
+        company_name: companyName.trim(),
+        ssm_number: ssmNumber.trim(),
+        industry: industry.trim() || null,
+        website: website.trim() || null,
+        contact_name: contactName.trim(),
+        contact_email: contactEmail.trim().toLowerCase(),
+        contact_phone: contactPhone.trim() || null,
+        verification_status: "pending",
+      })
+      .select("company_id, company_name, ssm_number, contact_name, contact_email")
+      .single();
 
-    setSubmitted(created);
+    setSubmitting(false);
+
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+
+    setSubmitted(data as SubmittedCompany);
   };
 
   return (
@@ -59,8 +75,8 @@ export default function RegisterCompanyPage() {
           </Link>
 
           <div className="mt-14">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-300">
-              Interactive B2B Prototype · Mock Data
+            <span className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600">
+              FOR ORGANIZATIONS
             </span>
             <h1 className="mt-6 text-4xl font-bold leading-tight">
               Onboard your organization.
@@ -86,7 +102,7 @@ export default function RegisterCompanyPage() {
               <div className="flex gap-3">
                 <span className="font-bold text-blue-300">03</span>
                 <p className="text-slate-200">
-                  Receive your official HR credentials (e.g. <code className="text-blue-200">companyHR@skillbridge.my</code>) to onboard staff.
+                  Receive your official HR credentials to add and verify your recruiters.
                 </p>
               </div>
             </div>
@@ -94,7 +110,7 @@ export default function RegisterCompanyPage() {
         </div>
 
         <p className="text-xs text-slate-400">
-          Prototype mode: data is saved in browser localStorage (Supabase untouched).
+          Built for students. Trusted by verified employers.
         </p>
       </section>
 
@@ -105,9 +121,9 @@ export default function RegisterCompanyPage() {
             <Link href="/" className="font-medium text-slate-500 hover:text-slate-800">
               ← Back to Home
             </Link>
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
-              B2B Prototype (Mock Data)
-            </span>
+            <Link href="/login" className="font-semibold text-blue-600 hover:underline">
+              Sign in →
+            </Link>
           </div>
 
           {submitted ? (
@@ -116,27 +132,28 @@ export default function RegisterCompanyPage() {
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <h2 className="mt-4 text-2xl font-bold text-slate-900">
-                Company Application Submitted!
+                Company Application Submitted
               </h2>
               <p className="mt-2 text-sm text-slate-600">
-                <strong>{submitted.company_name}</strong> ({submitted.company_id}) is now in the
-                Platform Admin verification queue.
+                <strong>{submitted.company_name}</strong> has been submitted for Platform Admin
+                verification. Once approved, your HR login credentials will be issued.
               </p>
 
-              <div className="mt-5 rounded-xl bg-slate-50 p-4 text-xs text-slate-600 space-y-1.5">
+              <div className="mt-5 space-y-1.5 rounded-xl bg-slate-50 p-4 text-xs text-slate-600">
                 <p><strong>SSM No.:</strong> {submitted.ssm_number}</p>
-                <p><strong>Contact:</strong> {submitted.contact_name} ({submitted.contact_email})</p>
+                <p>
+                  <strong>Representative:</strong> {submitted.contact_name} (
+                  {submitted.contact_email})
+                </p>
                 <p><strong>Status:</strong> Pending Platform Admin Approval</p>
               </div>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
-                  href="/admin/companies"
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                  href="/"
+                  className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                 >
-                  <ShieldCheck className="h-4 w-4" />
-                  Jump to Admin Approvals
-                  <ArrowRight className="h-4 w-4" />
+                  Return Home
                 </Link>
                 <button
                   type="button"
@@ -186,7 +203,7 @@ export default function RegisterCompanyPage() {
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="e.g. Grab Malaysia Sdn. Bhd."
+                    placeholder="e.g. Petronas Digital Sdn. Bhd."
                     className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
@@ -278,9 +295,10 @@ export default function RegisterCompanyPage() {
 
                 <button
                   type="submit"
-                  className="mt-2 w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 cursor-pointer"
+                  disabled={submitting}
+                  className="mt-2 w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                 >
-                  Submit Company for Verification
+                  {submitting ? "Submitting..." : "Submit Company for Verification"}
                 </button>
               </form>
             </div>

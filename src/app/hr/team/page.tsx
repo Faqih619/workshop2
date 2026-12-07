@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   UserPlus,
   CheckCircle2,
@@ -9,153 +8,258 @@ import {
   Ban,
   RotateCcw,
   KeyRound,
-  Building2,
+  Copy,
+  Check,
 } from "lucide-react";
-import {
-  loadB2BState,
-  addMockStaff,
-  updateMockStaffStatus,
-  resetB2BState,
-  type MockB2BState,
-  type MockStaffMember,
-  type StaffStatus,
-} from "@/lib/mock-b2b-store";
+import { supabase } from "@/lib/supabase/client";
+import { resolveHrSession } from "@/lib/session";
+
+type StaffStatus = "active" | "pending" | "rejected" | "deactivated";
+
+type TeamMember = {
+  user_id: string;
+  email: string;
+  role: string;
+  account_status: StaffStatus;
+  full_name: string | null;
+  staff_no: string | null;
+  job_title: string | null;
+};
 
 const statusMeta: Record<StaffStatus, { label: string; cls: string }> = {
   active: { label: "Active", cls: "bg-emerald-50 text-emerald-700" },
-  pending: { label: "Pending Staff ID Check", cls: "bg-amber-50 text-amber-700" },
+  pending: { label: "Pending Verification", cls: "bg-amber-50 text-amber-700" },
   rejected: { label: "Rejected", cls: "bg-red-50 text-red-700" },
   deactivated: { label: "Deactivated", cls: "bg-slate-100 text-slate-600" },
 };
 
 export default function HrTeamPage() {
-  const [state, setState] = useState<MockB2BState>({
-    companies: [],
-    staff: [],
-    opportunities: [],
-  });
-  const [selectedCompanyId, setSelectedCompanyId] = useState("");
+  const [companyId, setCompanyId] = useState<string | null>(null);
+  const [companyName, setCompanyName] = useState("");
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [staffNo, setStaffNo] = useState("");
   const [jobTitle, setJobTitle] = useState("");
-  const [newlyAdded, setNewlyAdded] = useState<MockStaffMember | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newlyAdded, setNewlyAdded] = useState<{
+    full_name: string;
+    email: string;
+    staff_no: string;
+    temp_password: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const loaded = loadB2BState();
-    setState(loaded);
-    const paramId = new URLSearchParams(window.location.search).get("companyId");
-    const approved = loaded.companies.filter((c) => c.status === "approved");
-    if (paramId && approved.some((c) => c.company_id === paramId)) {
-      setSelectedCompanyId(paramId);
-    } else if (approved.length > 0) {
-      setSelectedCompanyId(approved[0].company_id);
-    }
+    let cancelled = false;
+
+    const loadTeam = async () => {
+      try {
+        const hr = await resolveHrSession();
+        if (!hr) {
+          if (!cancelled) {
+            setErrorMessage("Please sign in with a Company HR account to manage your team.");
+            setLoading(false);
+          }
+          return;
+        }
+
+        const { data: hrProfile, error: profErr } = await supabase
+          .from("profile")
+          .select("company_id, company_name")
+          .eq("user_id", hr.user_id)
+          .maybeSingle();
+
+        if (profErr || !hrProfile?.company_id) {
+          throw new Error("No company is linked to your HR account.");
+        }
+
+        if (!cancelled) {
+          setCompanyId(hrProfile.company_id);
+          setCompanyName(hrProfile.company_name || "Your Company");
+        }
+
+        const { data: teamProfiles, error: teamErr } = await supabase
+          .from("profile")
+          .select("user_id, full_name, staff_no, job_title")
+          .eq("company_id", hrProfile.company_id);
+
+        if (cancelled) return;
+        if (teamErr) throw teamErr;
+
+        const userIds = (teamProfiles ?? []).map((p) => p.user_id);
+        if (userIds.length === 0) {
+          setMembers([]);
+          setLoading(false);
+          return;
+        }
+
+        const { data: userRows, error: userErr } = await supabase
+          .from("users")
+          .select("user_id, email, role, account_status")
+          .in("user_id", userIds);
+
+        if (cancelled) return;
+        if (userErr) throw userErr;
+
+        const userMap = new Map((userRows ?? []).map((u) => [u.user_id, u]));
+        const formatted: TeamMember[] = (teamProfiles ?? [])
+          .map((p) => {
+            const u = userMap.get(p.user_id);
+            if (!u) return null;
+            return {
+              user_id: p.user_id,
+              email: u.email,
+              role: u.role ?? "employer",
+              account_status: (u.account_status ?? "active") as StaffStatus,
+              full_name: p.full_name,
+              staff_no: p.staff_no,
+              job_title: p.job_title,
+            };
+          })
+          .filter((item): item is TeamMember => item !== null);
+
+        setMembers(formatted);
+      } catch (err) {
+        if (!cancelled) {
+          setErrorMessage(
+            err instanceof Error ? err.message : "Unable to load company team."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadTeam();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const approvedCompanies = useMemo(
-    () => state.companies.filter((c) => c.status === "approved"),
-    [state.companies]
-  );
-
-  const companyStaff = useMemo(
-    () => state.staff.filter((s) => s.company_id === selectedCompanyId),
-    [state.staff, selectedCompanyId]
-  );
-
-  const handleAddStaff = (e: FormEvent) => {
+  const handleAddStaff = async (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedCompanyId || !fullName.trim() || !email.trim() || !staffNo.trim()) return;
+    if (!companyId || !fullName.trim() || !email.trim() || !staffNo.trim()) return;
 
-    const { state: nextState, member } = addMockStaff(selectedCompanyId, {
-      full_name: fullName,
-      email,
-      staff_no: staffNo,
-      job_title: jobTitle,
-    });
-    setState(nextState);
-    setNewlyAdded(member);
-    setFullName("");
-    setEmail("");
-    setStaffNo("");
-    setJobTitle("");
-  };
-
-  const handleStatusChange = (staffMemberId: string, status: StaffStatus) => {
-    setState(updateMockStaffStatus(staffMemberId, status));
-  };
-
-  const handleReset = () => {
-    const fresh = resetB2BState();
-    setState(fresh);
+    setAdding(true);
+    setErrorMessage("");
     setNewlyAdded(null);
-    const first = fresh.companies.find((c) => c.status === "approved");
-    setSelectedCompanyId(first?.company_id ?? "");
+
+    try {
+      const res = await fetch("/api/hr/team", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          companyId,
+          fullName,
+          email,
+          staffNo,
+          jobTitle,
+        }),
+      });
+
+      const payload = (await res.json()) as {
+        member?: TeamMember;
+        temp_password?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !payload.member) {
+        throw new Error(payload.error || "Unable to add recruiter.");
+      }
+
+      setMembers((prev) => [payload.member!, ...prev]);
+      if (payload.temp_password) {
+        setNewlyAdded({
+          full_name: payload.member.full_name || fullName,
+          email: payload.member.email,
+          staff_no: payload.member.staff_no || staffNo,
+          temp_password: payload.temp_password,
+        });
+      }
+      setFullName("");
+      setEmail("");
+      setStaffNo("");
+      setJobTitle("");
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Unable to add recruiter.");
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleStatusChange = async (member: TeamMember, nextStatus: StaffStatus) => {
+    setBusyId(member.user_id);
+    setErrorMessage("");
+
+    const { error } = await supabase
+      .from("users")
+      .update({ account_status: nextStatus })
+      .eq("user_id", member.user_id);
+
+    if (error) {
+      setErrorMessage(`Unable to update status: ${error.message}`);
+    } else {
+      setMembers((prev) =>
+        prev.map((m) =>
+          m.user_id === member.user_id ? { ...m, account_status: nextStatus } : m
+        )
+      );
+    }
+
+    setBusyId(null);
+  };
+
+  const handleCopy = () => {
+    if (!newlyAdded) return;
+    navigator.clipboard.writeText(
+      `SkillBridge AI Recruiter Account (${companyName})\nEmail: ${newlyAdded.email}\nTemporary Password: ${newlyAdded.temp_password}`
+    );
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-10">
-      <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-amber-900">
-          <strong>Company HR Prototype (Mock Data):</strong> Provision and verify your company&apos;s
-          recruiters by Staff ID.
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Team Management</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Add recruiters under {companyName}, verify Staff IDs, or deactivate accounts.
         </p>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/admin/companies"
-            className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
-          >
-            ← Admin Companies
-          </Link>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset Demo
-          </button>
-        </div>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Team Management</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Add company recruiters directly, verify pending Staff IDs, or deactivate accounts.
-          </p>
+      {errorMessage && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {errorMessage}
         </div>
-
-        <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-slate-500" />
-          <select
-            value={selectedCompanyId}
-            onChange={(e) => {
-              setSelectedCompanyId(e.target.value);
-              setNewlyAdded(null);
-            }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 outline-none focus:border-blue-500"
-          >
-            {approvedCompanies.map((c) => (
-              <option key={c.company_id} value={c.company_id}>
-                {c.company_name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      )}
 
       {newlyAdded && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p className="flex items-center gap-2 font-semibold">
-            <KeyRound className="h-4 w-4" />
-            Recruiter Provisioned: {newlyAdded.full_name} ({newlyAdded.staff_no})
-          </p>
-          <p className="mt-1 text-xs text-emerald-800">
-            Email: <code className="rounded bg-white px-1.5 py-0.5">{newlyAdded.email}</code> ·
-            Default Password:{" "}
-            <code className="rounded bg-white px-1.5 py-0.5">{newlyAdded.temp_password}</code>
-          </p>
+        <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-sm text-emerald-900">
+            <p className="flex items-center gap-2 font-semibold">
+              <KeyRound className="h-4 w-4" />
+              Recruiter Provisioned: {newlyAdded.full_name} ({newlyAdded.staff_no})
+            </p>
+            <p className="mt-1 text-xs text-emerald-800">
+              Email:{" "}
+              <code className="rounded bg-white px-1.5 py-0.5">{newlyAdded.email}</code> ·
+              Temporary Password:{" "}
+              <code className="rounded bg-white px-1.5 py-0.5">{newlyAdded.temp_password}</code>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied!" : "Copy Credentials"}
+          </button>
         </div>
       )}
 
@@ -186,7 +290,7 @@ export default function HrTeamPage() {
             type="text"
             value={staffNo}
             onChange={(e) => setStaffNo(e.target.value)}
-            placeholder="Staff ID (e.g. PET-ENG-402)"
+            placeholder="Staff ID (e.g. NX-ENG-204)"
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
           />
           <input
@@ -198,9 +302,11 @@ export default function HrTeamPage() {
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
+            disabled={adding || !companyId}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
           >
-            <UserPlus className="h-4 w-4" /> Add Staff
+            <UserPlus className="h-4 w-4" />
+            {adding ? "Creating..." : "Add Staff"}
           </button>
         </div>
       </form>
@@ -218,73 +324,94 @@ export default function HrTeamPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {companyStaff.map((member) => {
-                const badge = statusMeta[member.status];
-                return (
-                  <tr key={member.staff_member_id} className="hover:bg-slate-50/70">
-                    <td className="px-3 py-4">
-                      <p className="text-sm font-semibold text-slate-900">{member.full_name}</p>
-                      <p className="text-xs text-slate-500">{member.email}</p>
-                    </td>
-                    <td className="px-3 py-4 font-mono text-xs font-semibold text-slate-700">
-                      {member.staff_no}
-                    </td>
-                    <td className="px-3 py-4">
-                      <p className="text-sm text-slate-800">{member.job_title}</p>
-                      <span className="text-xs text-slate-400">
-                        {member.role === "hr_admin" ? "Company HR Admin" : "Recruiter"}
-                      </span>
-                    </td>
-                    <td className="px-3 py-4">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.cls}`}
-                      >
-                        {badge.label}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-4 text-right">
-                      {member.role === "hr_admin" ? (
-                        <span className="text-xs font-medium text-slate-400">Primary HR</span>
-                      ) : member.status === "pending" ? (
-                        <div className="inline-flex items-center gap-2">
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="px-3 py-12 text-center text-sm text-slate-500">
+                    Loading team members...
+                  </td>
+                </tr>
+              ) : members.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-3 py-12 text-center text-sm text-slate-500">
+                    No staff members linked to this company yet.
+                  </td>
+                </tr>
+              ) : (
+                members.map((member) => {
+                  const badge = statusMeta[member.account_status] ?? statusMeta.active;
+                  const isBusy = busyId === member.user_id;
+                  return (
+                    <tr key={member.user_id} className="hover:bg-slate-50/70">
+                      <td className="px-3 py-4">
+                        <p className="text-sm font-semibold text-slate-900">
+                          {member.full_name || member.email}
+                        </p>
+                        <p className="text-xs text-slate-500">{member.email}</p>
+                      </td>
+                      <td className="px-3 py-4 font-mono text-xs font-semibold text-slate-700">
+                        {member.staff_no || "—"}
+                      </td>
+                      <td className="px-3 py-4">
+                        <p className="text-sm text-slate-800">
+                          {member.job_title || (member.role === "hr" ? "HR Admin" : "Recruiter")}
+                        </p>
+                        <span className="text-xs text-slate-400">
+                          {member.role === "hr" ? "Company HR Admin" : "Recruiter"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-4">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.cls}`}
+                        >
+                          {badge.label}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-right">
+                        {member.role === "hr" ? (
+                          <span className="text-xs font-medium text-slate-400">Primary HR</span>
+                        ) : member.account_status === "pending" ? (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleStatusChange(member, "active")}
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleStatusChange(member, "rejected")}
+                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                            >
+                              <XCircle className="h-3.5 w-3.5" /> Reject
+                            </button>
+                          </div>
+                        ) : member.account_status === "active" ? (
                           <button
                             type="button"
-                            onClick={() => handleStatusChange(member.staff_member_id, "active")}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                            disabled={isBusy}
+                            onClick={() => handleStatusChange(member, "deactivated")}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
                           >
-                            <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                            <Ban className="h-3.5 w-3.5" /> Deactivate
                           </button>
+                        ) : (
                           <button
                             type="button"
-                            onClick={() => handleStatusChange(member.staff_member_id, "rejected")}
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+                            disabled={isBusy}
+                            onClick={() => handleStatusChange(member, "active")}
+                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 cursor-pointer"
                           >
-                            <XCircle className="h-3.5 w-3.5" /> Reject
+                            <RotateCcw className="h-3.5 w-3.5" /> Reactivate
                           </button>
-                        </div>
-                      ) : member.status === "active" ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleStatusChange(member.staff_member_id, "deactivated")
-                          }
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
-                        >
-                          <Ban className="h-3.5 w-3.5" /> Deactivate
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleStatusChange(member.staff_member_id, "active")}
-                          className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" /> Reactivate
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

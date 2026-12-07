@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { resolveAdminSession } from "@/lib/session";
-import { loadB2BState, updateMockStaffStatus } from "@/lib/mock-b2b-store";
 
 type AccountStatus = "active" | "pending" | "rejected" | "deactivated";
 type UserTab = "all" | "pending_employers" | "student" | "hr" | "employer" | "deactivated";
@@ -27,7 +26,6 @@ type UserRecord = {
   role: string;
   account_status: AccountStatus;
   created_at: string;
-  isMock?: boolean;
   profile: {
     full_name: string | null;
     university: string | null;
@@ -136,33 +134,7 @@ export default function AdminUsers() {
           };
         });
 
-        const b2b = loadB2BState();
-        const companyNameMap = new Map(
-          b2b.companies.map((c) => [c.company_id, c.company_name])
-        );
-        const existingEmails = new Set(merged.map((u) => u.email.toLowerCase()));
-        const mockUsers: UserRecord[] = b2b.staff
-          .filter((s) => !existingEmails.has(s.email.toLowerCase()))
-          .map((s) => ({
-            user_id: s.staff_member_id,
-            email: s.email,
-            role: s.role === "hr_admin" ? "hr" : "employer",
-            account_status: s.status,
-            created_at: s.created_at,
-            isMock: true,
-            profile: {
-              full_name: s.full_name,
-              university: null,
-              faculty: null,
-              academic_year: null,
-              matric_no: null,
-              company_name: companyNameMap.get(s.company_id) ?? "Partner Company",
-              staff_no: s.staff_no,
-              bio_summary: `${s.job_title} (B2B Prototype Account)`,
-            },
-          }));
-
-        setUsers([...mockUsers, ...merged]);
+        setUsers(merged);
       } catch (err) {
         if (!cancelled) {
           setErrorMessage(
@@ -264,25 +236,6 @@ export default function AdminUsers() {
     setUpdatingId(target.user_id);
     setErrorMessage("");
     setActionMessage("");
-
-    if (target.isMock) {
-      updateMockStaffStatus(target.user_id, nextStatus);
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.user_id === target.user_id ? { ...u, account_status: nextStatus } : u
-        )
-      );
-      setSelectedUser((prev) =>
-        prev && prev.user_id === target.user_id
-          ? { ...prev, account_status: nextStatus }
-          : prev
-      );
-      setActionMessage(
-        `Prototype account for ${target.email} updated to ${statusStyles[nextStatus].label}.`
-      );
-      setUpdatingId(null);
-      return;
-    }
 
     const { error } = await supabase
       .from("users")

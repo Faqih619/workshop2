@@ -52,7 +52,10 @@ export default function LoginPage() {
       if (
         dbError ||
         !dbUser ||
-        (userRole !== "student" && userRole !== "employer" && userRole !== "admin")
+        (userRole !== "student" &&
+          userRole !== "employer" &&
+          userRole !== "hr" &&
+          userRole !== "admin")
       ) {
         await supabase.auth.signOut();
         throw new Error("Account record not found or invalid role.");
@@ -72,7 +75,7 @@ export default function LoginPage() {
         throw new Error("This account has been deactivated. Please contact an administrator.");
       }
 
-      if (userRole !== "admin" && userRole !== role) {
+      if (userRole !== "admin" && userRole !== "hr" && userRole !== role) {
         await supabase.auth.signOut();
         throw new Error(
           `This account is registered as ${userRole}. Please select ${userRole}.`
@@ -91,6 +94,8 @@ export default function LoginPage() {
       router.push(
         userRole === "admin"
           ? "/admin/dashboard"
+          : userRole === "hr"
+          ? "/hr/dashboard"
           : userRole === "employer"
           ? "/employer/dashboard"
           : "/student/dashboard"
