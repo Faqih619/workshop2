@@ -5,6 +5,8 @@ import { supabase } from "@/lib/supabase/client";
 import type {
   AnalysisView,
   Opportunity,
+  RequiredSkillItem,
+  SkillComparison,
   StudentSkill,
 } from "./types";
 
@@ -21,14 +23,41 @@ function mapLevelToNumber(level: string | number | null | undefined): number {
   return 2;
 }
 
-function hasSkillsChanged(
+function hasRelevantSkillsChanged(
   savedSnapshot: StudentSkill[] | undefined,
-  currentSkills: StudentSkill[]
+  savedComparison: SkillComparison[] | undefined,
+  currentSkills: StudentSkill[],
+  requiredSkills: RequiredSkillItem[]
 ): boolean {
-  if (!savedSnapshot) return false;
-  const normalize = (arr: StudentSkill[]) =>
-    arr.map((s) => `${s.skill}:${s.level}`).sort().join("|");
-  return normalize(savedSnapshot) !== normalize(currentSkills);
+  const currentMap = new Map<string, number>();
+  (currentSkills || []).forEach((s) => {
+    currentMap.set(s.skill.trim().toLowerCase(), s.level);
+  });
+
+  // Use skillsSnapshot if present; otherwise fall back to the saved skillsComparison bars
+  const savedMap = new Map<string, number>();
+  if (Array.isArray(savedSnapshot)) {
+    savedSnapshot.forEach((s) => {
+      savedMap.set(s.skill.trim().toLowerCase(), s.level);
+    });
+  } else if (Array.isArray(savedComparison)) {
+    savedComparison.forEach((c) => {
+      savedMap.set(c.skill.trim().toLowerCase(), c.userLevel);
+    });
+  } else {
+    return false;
+  }
+
+  for (const req of requiredSkills || []) {
+    const key = req.skill.trim().toLowerCase();
+    const savedLevel = savedMap.get(key) ?? 0;
+    const currentLevel = currentMap.get(key) ?? 0;
+    if (savedLevel !== currentLevel) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 export function useSkillGapAnalysis() {
@@ -126,6 +155,7 @@ export function useSkillGapAnalysis() {
               skill: skillNameMap.get(os.skill_id) || os.skill_id,
               required_level: Number(os.required_level) || 1,
             }));
+            
 
           return {
             opportunity_id: opp.opportunity_id,
@@ -204,12 +234,13 @@ export function useSkillGapAnalysis() {
               setSelectedOpp(matchedOpp);
 
               setSkillsOutdated(
-                hasSkillsChanged(
+                hasRelevantSkillsChanged(
                   targetRecord.missing_skills.skillsSnapshot,
-                  loadedSkills
+                  targetRecord.missing_skills.skillsComparison,
+                  loadedSkills,
+                  matchedOpp?.required_skills || []
                 )
               );
-
               setView({
                 opportunityId: targetRecord.opportunity_id,
                 roleTitle: matchedOpp?.title || "Target Opportunity",
@@ -292,18 +323,20 @@ export function useSkillGapAnalysis() {
 
         if (cached) {
           existingRowId = cached.ai_analysis_id;
-          const changed = hasSkillsChanged(
+          const changed = hasRelevantSkillsChanged(
             cached.missing_skills?.skillsSnapshot,
-            studentSkills
+            cached.missing_skills?.skillsComparison,
+            studentSkills,
+            opp.required_skills || []
           );
 
-          // If not forcing refresh AND skills haven't changed, load from database (0 AI credits!)
+          // Always load cached result (never auto-reanalyze!) unless user clicked Re-analyze
           if (
             !forceRefresh &&
-            !changed &&
             cached.missing_skills &&
             cached.recommended_learning_path
           ) {
+            setSkillsOutdated(changed);
             setView({
               opportunityId: opp.opportunity_id,
               roleTitle: opp.title,
@@ -320,7 +353,11 @@ export function useSkillGapAnalysis() {
               recommendedResources:
                 cached.recommended_learning_path.recommendedResources || [],
             });
-            setStatusNote("Loaded from your saved analysis (0 AI credits used).");
+            setStatusNote(
+              changed
+                ? "Loaded saved analysis. A required skill changed — click Re-analyze to update."
+                : "Loaded from your saved analysis (0 AI credits used)."
+            );
             setIsAnalyzing(false);
             return;
           }
