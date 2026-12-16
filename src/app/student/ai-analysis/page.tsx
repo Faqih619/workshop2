@@ -397,7 +397,7 @@ export default function StudentAIAnalysis() {
 
       {/* Modal to choose Target Role */}
       {showRoleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-slate-900">

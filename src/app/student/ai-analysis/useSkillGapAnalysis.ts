@@ -5,6 +5,8 @@ import { supabase } from "@/lib/supabase/client";
 import type {
   AnalysisView,
   Opportunity,
+  RequiredSkillItem,
+  SkillComparison,
   StudentSkill,
 } from "./types";
 
@@ -21,14 +23,41 @@ function mapLevelToNumber(level: string | number | null | undefined): number {
   return 2;
 }
 
-function hasSkillsChanged(
+function hasRelevantSkillsChanged(
   savedSnapshot: StudentSkill[] | undefined,
-  currentSkills: StudentSkill[]
+  savedComparison: SkillComparison[] | undefined,
+  currentSkills: StudentSkill[],
+  requiredSkills: RequiredSkillItem[]
 ): boolean {
-  if (!savedSnapshot) return false;
-  const normalize = (arr: StudentSkill[]) =>
-    arr.map((s) => `${s.skill}:${s.level}`).sort().join("|");
-  return normalize(savedSnapshot) !== normalize(currentSkills);
+  const currentMap = new Map<string, number>();
+  (currentSkills || []).forEach((s) => {
+    currentMap.set(s.skill.trim().toLowerCase(), s.level);
+  });
+
+  // Use skillsSnapshot if present; otherwise fall back to the saved skillsComparison bars
+  const savedMap = new Map<string, number>();
+  if (Array.isArray(savedSnapshot)) {
+    savedSnapshot.forEach((s) => {
+      savedMap.set(s.skill.trim().toLowerCase(), s.level);
+    });
+  } else if (Array.isArray(savedComparison)) {
+    savedComparison.forEach((c) => {
+      savedMap.set(c.skill.trim().toLowerCase(), c.userLevel);
+    });
+  } else {
+    return false;
+  }
+
+  for (const req of requiredSkills || []) {
+    const key = req.skill.trim().toLowerCase();
+    const savedLevel = savedMap.get(key) ?? 0;
+    const currentLevel = currentMap.get(key) ?? 0;
+    if (savedLevel !== currentLevel) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 export function useSkillGapAnalysis() {
@@ -50,6 +79,7 @@ export function useSkillGapAnalysis() {
   const [statusNote, setStatusNote] = useState<string | null>(null);
 
   useEffect(() => {
+    
     async function loadInitialData() {
       try {
         const {
@@ -125,6 +155,7 @@ export function useSkillGapAnalysis() {
               skill: skillNameMap.get(os.skill_id) || os.skill_id,
               required_level: Number(os.required_level) || 1,
             }));
+            
 
           return {
             opportunity_id: opp.opportunity_id,
@@ -140,6 +171,10 @@ export function useSkillGapAnalysis() {
         setOpportunities(formattedOpps);
 
         if (activeStudentId) {
+          // Check if student had a preferred active role chosen in this session
+          const activeRoleKey = `skillbridge_active_role_${activeStudentId}`;
+          const preferredOppId = localStorage.getItem(activeRoleKey);
+
           const [
             { data: userSkillRows },
             { data: savedOppRows },
@@ -182,42 +217,47 @@ export function useSkillGapAnalysis() {
             });
             setAnalyzedMap(scoreMap);
 
-            const latest = analysisRows[0];
+            // Prioritize the role the student was actively viewing, otherwise newest
+            const targetRecord = preferredOppId
+              ? analysisRows.find((r: any) => r.opportunity_id === preferredOppId) || analysisRows[0]
+              : analysisRows[0];
+
             if (
-              latest &&
-              latest.missing_skills &&
-              latest.recommended_learning_path
+              targetRecord &&
+              targetRecord.missing_skills &&
+              targetRecord.recommended_learning_path
             ) {
               const matchedOpp =
                 formattedOpps.find(
-                  (o) => o.opportunity_id === latest.opportunity_id
+                  (o) => o.opportunity_id === targetRecord.opportunity_id
                 ) || null;
               setSelectedOpp(matchedOpp);
 
               setSkillsOutdated(
-                hasSkillsChanged(
-                  latest.missing_skills.skillsSnapshot,
-                  loadedSkills
+                hasRelevantSkillsChanged(
+                  targetRecord.missing_skills.skillsSnapshot,
+                  targetRecord.missing_skills.skillsComparison,
+                  loadedSkills,
+                  matchedOpp?.required_skills || []
                 )
               );
-
               setView({
-                opportunityId: latest.opportunity_id,
+                opportunityId: targetRecord.opportunity_id,
                 roleTitle: matchedOpp?.title || "Target Opportunity",
                 companyAndType: matchedOpp
                   ? `${matchedOpp.department || "Partner Organization"} · ${matchedOpp.opportunity_type || "Opportunity"}`
                   : "Saved AI Analysis",
-                currentMatch: Number(latest.compatibility_score) || 0,
-                potentialMatch: latest.missing_skills.potentialMatch || 0,
-                skillGapsCount: latest.missing_skills.skillGapsCount || 0,
-                updatedAt: new Date(latest.generated_at).toLocaleDateString(
+                currentMatch: Number(targetRecord.compatibility_score) || 0,
+                potentialMatch: targetRecord.missing_skills.potentialMatch || 0,
+                skillGapsCount: targetRecord.missing_skills.skillGapsCount || 0,
+                updatedAt: new Date(targetRecord.generated_at).toLocaleDateString(
                   "en-US",
                   { month: "short", day: "numeric", year: "numeric" }
                 ),
-                skillsComparison: latest.missing_skills.skillsComparison || [],
-                actionPlan: latest.recommended_learning_path.actionPlan,
+                skillsComparison: targetRecord.missing_skills.skillsComparison || [],
+                actionPlan: targetRecord.recommended_learning_path.actionPlan,
                 recommendedResources:
-                  latest.recommended_learning_path.recommendedResources || [],
+                  targetRecord.recommended_learning_path.recommendedResources || [],
               });
             }
           }
@@ -260,6 +300,12 @@ export function useSkillGapAnalysis() {
     setErrorMsg(null);
     setStatusNote(null);
     setSkillsOutdated(false);
+
+    // Save active role choice in browser session so it persists across page navigations!
+    if (studentId) {
+      localStorage.setItem(`skillbridge_active_role_${studentId}`, opp.opportunity_id);
+    }
+
     setIsAnalyzing(true);
 
     try {
@@ -277,17 +323,20 @@ export function useSkillGapAnalysis() {
 
         if (cached) {
           existingRowId = cached.ai_analysis_id;
-          const changed = hasSkillsChanged(
+          const changed = hasRelevantSkillsChanged(
             cached.missing_skills?.skillsSnapshot,
-            studentSkills
+            cached.missing_skills?.skillsComparison,
+            studentSkills,
+            opp.required_skills || []
           );
 
+          // Always load cached result (never auto-reanalyze!) unless user clicked Re-analyze
           if (
             !forceRefresh &&
-            !changed &&
             cached.missing_skills &&
             cached.recommended_learning_path
           ) {
+            setSkillsOutdated(changed);
             setView({
               opportunityId: opp.opportunity_id,
               roleTitle: opp.title,
@@ -302,15 +351,20 @@ export function useSkillGapAnalysis() {
               skillsComparison: cached.missing_skills.skillsComparison || [],
               actionPlan: cached.recommended_learning_path.actionPlan,
               recommendedResources:
-                cached.recommended_learning_path.recommendedResources,
+                cached.recommended_learning_path.recommendedResources || [],
             });
-            setStatusNote("Loaded from your saved analysis (0 AI credits used).");
+            setStatusNote(
+              changed
+                ? "Loaded saved analysis. A required skill changed — click Re-analyze to update."
+                : "Loaded from your saved analysis (0 AI credits used)."
+            );
             setIsAnalyzing(false);
             return;
           }
         }
       }
 
+      // Otherwise call Gemini server route
       const res = await fetch("/api/skill-gap", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

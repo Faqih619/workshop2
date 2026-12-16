@@ -110,8 +110,20 @@ export default function StudentProfilePage() {
         if (skillsResult.error) throw skillsResult.error;
         if (userSkillsResult.error) throw userSkillsResult.error;
 
-        const studentProfile = profileResult.data
-          ? profileResult.data as StudentProfile
+        /*const studentProfile = profileResult.data
+          ? profileResult.data as StudentProfile*/
+          
+        const profileData = profileResult.data as StudentProfile | null;
+        const studentProfile = profileData
+          ? {
+              ...profileData,
+              full_name: profileData.full_name ?? "",
+              university: profileData.university ?? "",
+              matric_no: profileData.matric_no ?? "",
+              faculty: profileData.faculty ?? "",
+              academic_year: profileData.academic_year ?? "",
+              bio_summary: profileData.bio_summary ?? "",
+            }
           : emptyProfile(id);
 
         setProfile(studentProfile);
