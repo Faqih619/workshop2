@@ -50,6 +50,7 @@ export function useSkillGapAnalysis() {
   const [statusNote, setStatusNote] = useState<string | null>(null);
 
   useEffect(() => {
+    
     async function loadInitialData() {
       try {
         const {
@@ -140,6 +141,10 @@ export function useSkillGapAnalysis() {
         setOpportunities(formattedOpps);
 
         if (activeStudentId) {
+          // Check if student had a preferred active role chosen in this session
+          const activeRoleKey = `skillbridge_active_role_${activeStudentId}`;
+          const preferredOppId = localStorage.getItem(activeRoleKey);
+
           const [
             { data: userSkillRows },
             { data: savedOppRows },
@@ -182,42 +187,46 @@ export function useSkillGapAnalysis() {
             });
             setAnalyzedMap(scoreMap);
 
-            const latest = analysisRows[0];
+            // Prioritize the role the student was actively viewing, otherwise newest
+            const targetRecord = preferredOppId
+              ? analysisRows.find((r: any) => r.opportunity_id === preferredOppId) || analysisRows[0]
+              : analysisRows[0];
+
             if (
-              latest &&
-              latest.missing_skills &&
-              latest.recommended_learning_path
+              targetRecord &&
+              targetRecord.missing_skills &&
+              targetRecord.recommended_learning_path
             ) {
               const matchedOpp =
                 formattedOpps.find(
-                  (o) => o.opportunity_id === latest.opportunity_id
+                  (o) => o.opportunity_id === targetRecord.opportunity_id
                 ) || null;
               setSelectedOpp(matchedOpp);
 
               setSkillsOutdated(
                 hasSkillsChanged(
-                  latest.missing_skills.skillsSnapshot,
+                  targetRecord.missing_skills.skillsSnapshot,
                   loadedSkills
                 )
               );
 
               setView({
-                opportunityId: latest.opportunity_id,
+                opportunityId: targetRecord.opportunity_id,
                 roleTitle: matchedOpp?.title || "Target Opportunity",
                 companyAndType: matchedOpp
                   ? `${matchedOpp.department || "Partner Organization"} · ${matchedOpp.opportunity_type || "Opportunity"}`
                   : "Saved AI Analysis",
-                currentMatch: Number(latest.compatibility_score) || 0,
-                potentialMatch: latest.missing_skills.potentialMatch || 0,
-                skillGapsCount: latest.missing_skills.skillGapsCount || 0,
-                updatedAt: new Date(latest.generated_at).toLocaleDateString(
+                currentMatch: Number(targetRecord.compatibility_score) || 0,
+                potentialMatch: targetRecord.missing_skills.potentialMatch || 0,
+                skillGapsCount: targetRecord.missing_skills.skillGapsCount || 0,
+                updatedAt: new Date(targetRecord.generated_at).toLocaleDateString(
                   "en-US",
                   { month: "short", day: "numeric", year: "numeric" }
                 ),
-                skillsComparison: latest.missing_skills.skillsComparison || [],
-                actionPlan: latest.recommended_learning_path.actionPlan,
+                skillsComparison: targetRecord.missing_skills.skillsComparison || [],
+                actionPlan: targetRecord.recommended_learning_path.actionPlan,
                 recommendedResources:
-                  latest.recommended_learning_path.recommendedResources || [],
+                  targetRecord.recommended_learning_path.recommendedResources || [],
               });
             }
           }
@@ -260,6 +269,12 @@ export function useSkillGapAnalysis() {
     setErrorMsg(null);
     setStatusNote(null);
     setSkillsOutdated(false);
+
+    // Save active role choice in browser session so it persists across page navigations!
+    if (studentId) {
+      localStorage.setItem(`skillbridge_active_role_${studentId}`, opp.opportunity_id);
+    }
+
     setIsAnalyzing(true);
 
     try {
@@ -282,6 +297,7 @@ export function useSkillGapAnalysis() {
             studentSkills
           );
 
+          // If not forcing refresh AND skills haven't changed, load from database (0 AI credits!)
           if (
             !forceRefresh &&
             !changed &&
@@ -302,7 +318,7 @@ export function useSkillGapAnalysis() {
               skillsComparison: cached.missing_skills.skillsComparison || [],
               actionPlan: cached.recommended_learning_path.actionPlan,
               recommendedResources:
-                cached.recommended_learning_path.recommendedResources,
+                cached.recommended_learning_path.recommendedResources || [],
             });
             setStatusNote("Loaded from your saved analysis (0 AI credits used).");
             setIsAnalyzing(false);
@@ -311,6 +327,7 @@ export function useSkillGapAnalysis() {
         }
       }
 
+      // Otherwise call Gemini server route
       const res = await fetch("/api/skill-gap", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
