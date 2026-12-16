@@ -1,11 +1,9 @@
-
 "use client";
-
 import { useEffect, useMemo, useState } from "react";
 import {
   UserRound, GraduationCap, BriefcaseBusiness, MapPin,
   CheckCircle2, Plus, Save, Pencil, Loader2, Award,
-  X, AlertCircle, BookOpen, Star
+  X, AlertCircle, BookOpen, Star, Camera, Image as ImageIcon, Trash2
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 
@@ -18,6 +16,7 @@ type StudentProfile = {
   faculty: string;
   academic_year: string;
   bio_summary: string;
+  profile_image_url?: string | null;
 };
 
 type Skill = {
@@ -51,6 +50,7 @@ const emptyProfile = (userId: string): StudentProfile => ({
   faculty: "",
   academic_year: "",
   bio_summary: "",
+  profile_image_url: null,
 });
 
 export default function StudentProfilePage() {
@@ -63,11 +63,14 @@ export default function StudentProfilePage() {
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingSkills, setSavingSkills] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [deletingPhoto, setDeletingPhoto] = useState(false);
   const [editing, setEditing] = useState(false);
   const [showAddSkill, setShowAddSkill] = useState(false);
   const [newSkillId, setNewSkillId] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [photoInputKey, setPhotoInputKey] = useState(0);
 
   useEffect(() => {
     async function loadProfile() {
@@ -93,7 +96,7 @@ export default function StudentProfilePage() {
         const [profileResult, skillsResult, userSkillsResult] =
           await Promise.all([
             supabase.from("profile")
-              .select("profile_id, user_id, full_name, university, matric_no, faculty, academic_year, bio_summary")
+              .select("profile_id, user_id, full_name, university, matric_no, faculty, academic_year, bio_summary, profile_image_url")
               .eq("user_id", id)
               .maybeSingle(),
 
@@ -123,6 +126,7 @@ export default function StudentProfilePage() {
               faculty: profileData.faculty ?? "",
               academic_year: profileData.academic_year ?? "",
               bio_summary: profileData.bio_summary ?? "",
+              profile_image_url: profileData.profile_image_url ?? null,
             }
           : emptyProfile(id);
 
@@ -271,6 +275,7 @@ export default function StudentProfilePage() {
         faculty: profile.faculty.trim(),
         academic_year: profile.academic_year.trim(),
         bio_summary: profile.bio_summary.trim(),
+        profile_image_url: profile.profile_image_url ?? null,
       };
 
       const { data, error: saveError } = await supabase
@@ -302,6 +307,141 @@ export default function StudentProfilePage() {
       );
     } finally {
       setSavingProfile(false);
+    }
+  }
+
+  async function uploadProfilePhoto(file: File) {
+    if (!userId || !profile) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please choose a JPG, PNG or WEBP image.");
+      setPhotoInputKey((key) => key + 1);
+      return;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      setError("The image must be 3 MB or smaller.");
+      setPhotoInputKey((key) => key + 1);
+      return;
+    }
+
+    setUploadingPhoto(true);
+    setError("");
+    setMessage("");
+
+    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const filePath = `${userId}/${Date.now()}.${extension}`;
+
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from("resume-photos")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          contentType: file.type,
+          upsert: false,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrlData } = supabase.storage
+        .from("resume-photos")
+        .getPublicUrl(filePath);
+      const photoUrl = publicUrlData.publicUrl;
+
+      const { data, error: updateError } = await supabase
+        .from("profile")
+        .upsert(
+          {
+            user_id: userId,
+            profile_image_url: photoUrl,
+          },
+          { onConflict: "user_id" }
+        )
+        .select("profile_image_url")
+        .single();
+
+      if (updateError) {
+        await supabase.storage.from("resume-photos").remove([filePath]);
+        throw updateError;
+      }
+
+      setProfile((current) => current
+        ? { ...current, profile_image_url: data.profile_image_url }
+        : current
+      );
+      setMessage("Your profile photo has been uploaded and saved.");
+    } catch (err) {
+      console.error("Profile photo upload error:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to upload your profile photo."
+      );
+    } finally {
+      setUploadingPhoto(false);
+      setPhotoInputKey((key) => key + 1);
+    }
+  }
+
+  async function deleteProfilePhoto() {
+    if (!userId || !profile?.profile_image_url || deletingPhoto) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete your profile photo?"
+    );
+    if (!confirmed) return;
+
+    setDeletingPhoto(true);
+    setError("");
+    setMessage("");
+
+    try {
+      // Extract the object path from this user's public Supabase Storage URL.
+      const photoUrl = new URL(profile.profile_image_url);
+      const marker = "/storage/v1/object/public/resume-photos/";
+      const markerIndex = photoUrl.pathname.indexOf(marker);
+
+      if (markerIndex === -1) {
+        throw new Error("The saved photo URL is not from the resume-photos bucket.");
+      }
+
+      const objectPath = decodeURIComponent(
+        photoUrl.pathname.slice(markerIndex + marker.length)
+      );
+
+      // Only allow deleting an object inside the current user's folder.
+      if (!objectPath.startsWith(`${userId}/`)) {
+        throw new Error("You can only delete your own profile photo.");
+      }
+
+      const { error: storageError } = await supabase.storage
+        .from("resume-photos")
+        .remove([objectPath]);
+
+      if (storageError) throw storageError;
+
+      const { error: profileError } = await supabase
+        .from("profile")
+        .update({ profile_image_url: null })
+        .eq("user_id", userId);
+
+      if (profileError) throw profileError;
+
+      setProfile((current) => current
+        ? { ...current, profile_image_url: null }
+        : current
+      );
+      setMessage("Your profile photo has been deleted.");
+    } catch (err) {
+      console.error("Profile photo deletion error:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to delete your profile photo."
+      );
+    } finally {
+      setDeletingPhoto(false);
     }
   }
 
@@ -424,8 +564,67 @@ export default function StudentProfilePage() {
 
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-50 text-2xl font-bold text-blue-600">
-                {initials || "NS"}
+              <div className="relative">
+                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-blue-50 bg-blue-50 text-2xl font-bold text-blue-600">
+                  {profile.profile_image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={profile.profile_image_url}
+                      alt="Student profile"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    initials || "NS"
+                  )}
+                </div>
+                <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-sm transition hover:bg-blue-700">
+                  {uploadingPhoto
+                    ? <Loader2 size={15} className="animate-spin" />
+                    : <Camera size={15} />}
+                  <input
+                    key={photoInputKey}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    disabled={uploadingPhoto}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void uploadProfilePhoto(file);
+                    }}
+                  />
+                </label>
+              </div>
+
+              <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                <ImageIcon size={14} />
+                {uploadingPhoto ? "Uploading photo..." : profile.profile_image_url ? "Change photo" : "Upload photo"}
+                <input
+                  key={`button-${photoInputKey}`}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  disabled={uploadingPhoto}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void uploadProfilePhoto(file);
+                  }}
+                />
+              </label>
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                <p className="text-[10px] text-slate-400">JPG, PNG or WEBP · Maximum 3 MB</p>
+                {profile.profile_image_url && (
+                  <button
+                    type="button"
+                    onClick={() => void deleteProfilePhoto()}
+                    disabled={uploadingPhoto || deletingPhoto}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {deletingPhoto
+                      ? <Loader2 size={12} className="animate-spin" />
+                      : <Trash2 size={12} />}
+                    {deletingPhoto ? "Deleting..." : "Delete photo"}
+                  </button>
+                )}
               </div>
 
               <h2 className="mt-4 font-semibold text-slate-900">
