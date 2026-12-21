@@ -306,6 +306,8 @@ function PublicProfileContent() {
   const [faculty, setFaculty] = useState("");
   const [academicYear, setAcademicYear] = useState("");
   const [bio, setBio] = useState("");
+  const [profileImageUrl, setProfileImageUrl] = useState("");
+  const [profileImageError, setProfileImageError] = useState(false);
   const [profileSkills, setProfileSkills] = useState<string[]>([]);
   const [careerReadiness, setCareerReadiness] = useState<number | null>(null);
   const [verifiedDeliverables, setVerifiedDeliverables] = useState<
@@ -340,7 +342,9 @@ function PublicProfileContent() {
             .maybeSingle(),
           supabase
             .from("profile")
-            .select("full_name, university, faculty, academic_year, bio_summary")
+            .select(
+              "full_name, university, faculty, academic_year, bio_summary, profile_image_url"
+            )
             .eq("user_id", studentId)
             .maybeSingle(),
           supabase.from("deliverable").select("*"),
@@ -404,6 +408,10 @@ function PublicProfileContent() {
             setAcademicYear(profileRes.data.academic_year);
           }
           if (profileRes.data.bio_summary) setBio(profileRes.data.bio_summary);
+          if (profileRes.data.profile_image_url) {
+            setProfileImageUrl(profileRes.data.profile_image_url);
+            setProfileImageError(false);
+          }
         }
 
         const skillMap = new Map<string, string>();
@@ -634,8 +642,18 @@ function PublicProfileContent() {
                 <aside className="flex items-center justify-center border-t border-slate-300 py-8 md:border-l-2 md:border-t-0 md:pl-10">
                   <div className="flex w-full max-w-sm flex-col items-center text-center">
                     <div className="relative">
-                      <div className="flex h-48 w-48 items-center justify-center rounded-full border border-slate-300 bg-[#DDE1E5] text-5xl font-bold tracking-tight text-[#172554]">
-                        {initials || "SB"}
+                      <div className="flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-[#DDE1E5] text-5xl font-bold tracking-tight text-[#172554]">
+                        {profileImageUrl && !profileImageError ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={profileImageUrl}
+                            alt={`${studentName} profile`}
+                            className="h-full w-full object-cover"
+                            onError={() => setProfileImageError(true)}
+                          />
+                        ) : (
+                          initials || "SB"
+                        )}
                       </div>
                       <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#EEF0F2] bg-blue-600 text-white">
                         <Check className="h-4 w-4 stroke-[3]" />
