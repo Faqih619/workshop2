@@ -15,6 +15,9 @@ import {
   BookOpen,
   UserRound,
   BriefcaseBusiness,
+  Eye,
+  ArrowRight,
+  Flag,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { resolveEmployerSession } from "@/lib/session";
@@ -32,6 +35,7 @@ type EmployerOpportunity = {
   location: string | null;
   arrangement: string | null;
   status: string | null;
+  end_date: string | null;
   required_skills: RequiredSkill[];
 };
 
@@ -56,6 +60,8 @@ type ApplicantRecord = {
   application_id: string;
   status: string;
   applied_at: string;
+  updated_at: string | null;
+  employer_remarks: string | null;
   opportunity_id: string;
   student_id: string;
   student_email: string;
@@ -65,9 +71,22 @@ type ApplicantRecord = {
   opportunity: EmployerOpportunity;
 };
 
-type StatusTab = "all" | "submitted" | "accepted" | "rejected";
+type StatusTab =
+  | "all"
+  | "submitted"
+  | "under review"
+  | "accepted"
+  | "rejected"
+  | "withdrawn"
+  | "completed";
+
+type DecisionStatus = "under review" | "accepted" | "rejected";
 
 const PAGE_SIZE = 8;
+
+function normalizeStatus(status?: string | null): string {
+  return (status ?? "submitted").trim().toLowerCase();
+}
 
 function mapLevelToNumber(level: string | number | null | undefined): number {
   if (typeof level === "number") return level;
@@ -99,11 +118,23 @@ function levelLabel(num: number): string {
 
 const statusConfig: Record<string, { label: string; badge: string }> = {
   submitted: { label: "Pending Review", badge: "bg-amber-50 text-amber-700" },
+  "under review": { label: "Under Review", badge: "bg-blue-50 text-blue-700" },
   accepted: { label: "Accepted", badge: "bg-emerald-50 text-emerald-700" },
   rejected: { label: "Rejected", badge: "bg-red-50 text-red-700" },
+  withdrawn: { label: "Withdrawn", badge: "bg-slate-100 text-slate-600" },
+  completed: { label: "Completed", badge: "bg-indigo-50 text-indigo-700" },
 };
 
-const formatDate = (date: string) => {
+const defaultRemarksByStatus: Record<DecisionStatus, string> = {
+  "under review": "Your application is currently under review by our team.",
+  accepted:
+    "Application accepted! Your opportunity track is now unlocked in the Milestone Tracker.",
+  rejected:
+    "Thank you for applying. We have selected another candidate for this cohort.",
+};
+
+const formatDate = (date?: string | null) => {
+  if (!date) return "—";
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return "—";
   return parsed.toLocaleDateString("en-MY", {
@@ -116,18 +147,26 @@ const formatDate = (date: string) => {
 export default function EmployerApplicantsPage() {
   const [opportunities, setOpportunities] = useState<EmployerOpportunity[]>([]);
   const [applicants, setApplicants] = useState<ApplicantRecord[]>([]);
+  const [employerCompanyName, setEmployerCompanyName] = useState(
+    "Partner Organization"
+  );
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [actionMessage, setActionMessage] = useState("");
 
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
-  const [selectedOpportunityId, setSelectedOpportunityId] = useState<string>("all");
+  const [selectedOpportunityId, setSelectedOpportunityId] =
+    useState<string>("all");
   const [search, setSearch] = useState("");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const [selectedApplicant, setSelectedApplicant] = useState<ApplicantRecord | null>(null);
-  const [updatingStatus, setUpdatingStatus] = useState<"accepted" | "rejected" | null>(null);
+  const [selectedApplicant, setSelectedApplicant] =
+    useState<ApplicantRecord | null>(null);
+  const [remarksDraft, setRemarksDraft] = useState("");
+  const [updatingAction, setUpdatingAction] = useState<
+    DecisionStatus | "remarks" | null
+  >(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,56 +176,79 @@ export default function EmployerApplicantsPage() {
         const employer = await resolveEmployerSession();
         if (!employer) {
           if (!cancelled) {
-            setErrorMessage("Please log in with an employer account to view applicants.");
+            setErrorMessage(
+              "Please log in with an employer account to view applicants."
+            );
             setLoading(false);
           }
           return;
         }
 
-        const oppIdParam = new URLSearchParams(window.location.search).get("opportunityId");
+        const oppIdParam = new URLSearchParams(window.location.search).get(
+          "opportunityId"
+        );
         if (oppIdParam && !cancelled) {
           setSelectedOpportunityId(oppIdParam);
         }
 
-        const { data: oppData, error: oppError } = await supabase
-          .from("opportunity")
-          .select(
-            "opportunity_id, title, opportunity_type, location, arrangement, status, opportunity_skill(required_level, skill(skill_id, skill_name))"
-          )
-          .eq("organizer_id", employer.user_id)
-          .order("created_at", { ascending: false });
+        const [oppRes, employerProfileRes] = await Promise.all([
+          supabase
+            .from("opportunity")
+            .select(
+              "opportunity_id, title, opportunity_type, location, arrangement, status, end_date, opportunity_skill(required_level, skill(skill_id, skill_name))"
+            )
+            .eq("organizer_id", employer.user_id)
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("profile")
+            .select("company_name, full_name")
+            .eq("user_id", employer.user_id)
+            .maybeSingle(),
+        ]);
 
         if (cancelled) return;
-        if (oppError) {
-          setErrorMessage(oppError.message);
+
+        if (employerProfileRes.data) {
+          setEmployerCompanyName(
+            employerProfileRes.data.company_name?.trim() ||
+            employerProfileRes.data.full_name?.trim() ||
+            "Partner Organization"
+          );
+        }
+
+        if (oppRes.error) {
+          setErrorMessage(oppRes.error.message);
           setLoading(false);
           return;
         }
 
-        const formattedOpps: EmployerOpportunity[] = (oppData ?? []).map((item) => {
-          const reqSkills: RequiredSkill[] = (
-            (item.opportunity_skill as unknown as Array<{
-              required_level: number;
-              skill: { skill_id: string; skill_name: string } | null;
-            }>) ?? []
-          )
-            .filter((os) => os.skill)
-            .map((os) => ({
-              skill_id: os.skill!.skill_id,
-              skill_name: os.skill!.skill_name,
-              required_level: os.required_level,
-            }));
+        const formattedOpps: EmployerOpportunity[] = (oppRes.data ?? []).map(
+          (item) => {
+            const reqSkills: RequiredSkill[] = (
+              (item.opportunity_skill as unknown as Array<{
+                required_level: number;
+                skill: { skill_id: string; skill_name: string } | null;
+              }>) ?? []
+            )
+              .filter((os) => os.skill)
+              .map((os) => ({
+                skill_id: os.skill!.skill_id,
+                skill_name: os.skill!.skill_name,
+                required_level: os.required_level,
+              }));
 
-          return {
-            opportunity_id: item.opportunity_id,
-            title: item.title,
-            opportunity_type: item.opportunity_type,
-            location: item.location,
-            arrangement: item.arrangement,
-            status: item.status,
-            required_skills: reqSkills,
-          };
-        });
+            return {
+              opportunity_id: item.opportunity_id,
+              title: item.title,
+              opportunity_type: item.opportunity_type,
+              location: item.location,
+              arrangement: item.arrangement,
+              status: item.status,
+              end_date: item.end_date ?? null,
+              required_skills: reqSkills,
+            };
+          }
+        );
 
         setOpportunities(formattedOpps);
 
@@ -201,7 +263,9 @@ export default function EmployerApplicantsPage() {
 
         const { data: appData, error: appError } = await supabase
           .from("application")
-          .select("application_id, status, applied_at, opportunity_id, student_id")
+          .select(
+            "application_id, status, applied_at, updated_at, employer_remarks, opportunity_id, student_id"
+          )
           .in("opportunity_id", oppIds)
           .order("applied_at", { ascending: false });
 
@@ -224,12 +288,19 @@ export default function EmployerApplicantsPage() {
         const [profilesRes, usersRes, userSkillsRes, aiRes] = await Promise.all([
           supabase
             .from("profile")
-            .select("user_id, full_name, university, faculty, academic_year, matric_no, bio_summary")
+            .select(
+              "user_id, full_name, university, faculty, academic_year, matric_no, bio_summary"
+            )
             .in("user_id", studentIds),
-          supabase.from("users").select("user_id, email").in("user_id", studentIds),
+          supabase
+            .from("users")
+            .select("user_id, email")
+            .in("user_id", studentIds),
           supabase
             .from("user_skill")
-            .select("user_id, proficiency_level, skill(skill_id, skill_name, category)")
+            .select(
+              "user_id, proficiency_level, skill(skill_id, skill_name, category)"
+            )
             .in("user_id", studentIds),
           supabase
             .from("ai_analysis")
@@ -241,14 +312,22 @@ export default function EmployerApplicantsPage() {
 
         if (cancelled) return;
 
-        const profileMap = new Map((profilesRes.data ?? []).map((p) => [p.user_id, p]));
-        const emailMap = new Map((usersRes.data ?? []).map((u) => [u.user_id, u.email]));
+        const profileMap = new Map(
+          (profilesRes.data ?? []).map((p) => [p.user_id, p])
+        );
+        const emailMap = new Map(
+          (usersRes.data ?? []).map((u) => [u.user_id, u.email])
+        );
 
         const skillsByStudent = new Map<string, StudentSkill[]>();
         for (const row of (userSkillsRes.data ?? []) as unknown as Array<{
           user_id: string;
           proficiency_level: string | null;
-          skill: { skill_id: string; skill_name: string; category: string | null } | null;
+          skill: {
+            skill_id: string;
+            skill_name: string;
+            category: string | null;
+          } | null;
         }>) {
           if (!row.skill) continue;
           const existing = skillsByStudent.get(row.user_id) ?? [];
@@ -281,8 +360,10 @@ export default function EmployerApplicantsPage() {
 
             return {
               application_id: app.application_id,
-              status: app.status ?? "submitted",
+              status: normalizeStatus(app.status),
               applied_at: app.applied_at,
+              updated_at: app.updated_at ?? null,
+              employer_remarks: app.employer_remarks ?? null,
               opportunity_id: app.opportunity_id,
               student_id: app.student_id,
               student_email: email,
@@ -295,7 +376,8 @@ export default function EmployerApplicantsPage() {
                 bio_summary: prof?.bio_summary ?? null,
               },
               skills: skillsByStudent.get(app.student_id) ?? [],
-              ai_score: aiScoreMap.get(`${app.student_id}:${app.opportunity_id}`) ?? null,
+              ai_score:
+                aiScoreMap.get(`${app.student_id}:${app.opportunity_id}`) ?? null,
               opportunity: opp,
             };
           })
@@ -336,8 +418,11 @@ export default function EmployerApplicantsPage() {
     return {
       all: base.length,
       submitted: base.filter((a) => a.status === "submitted").length,
+      underReview: base.filter((a) => a.status === "under review").length,
       accepted: base.filter((a) => a.status === "accepted").length,
       rejected: base.filter((a) => a.status === "rejected").length,
+      withdrawn: base.filter((a) => a.status === "withdrawn").length,
+      completed: base.filter((a) => a.status === "completed").length,
     };
   }, [applicants, selectedOpportunityId]);
 
@@ -378,7 +463,10 @@ export default function EmployerApplicantsPage() {
     return result;
   }, [applicants, selectedOpportunityId, statusTab, search, sortOrder]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredApplicants.length / PAGE_SIZE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredApplicants.length / PAGE_SIZE)
+  );
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
   const paginatedApplicants = useMemo(() => {
@@ -387,7 +475,9 @@ export default function EmployerApplicantsPage() {
   }, [filteredApplicants, safeCurrentPage]);
 
   const getDisplayName = (record: ApplicantRecord) =>
-    record.profile.full_name?.trim() || record.student_email.split("@")[0] || "Student";
+    record.profile.full_name?.trim() ||
+    record.student_email.split("@")[0] ||
+    "Student";
 
   const getSkillMatchSummary = (record: ApplicantRecord) => {
     const required = record.opportunity.required_skills;
@@ -400,49 +490,200 @@ export default function EmployerApplicantsPage() {
     return { matched, total: required.length };
   };
 
-  const handleDecision = async (
-    record: ApplicantRecord,
-    newStatus: "accepted" | "rejected"
+  const openApplicantDrawer = (record: ApplicantRecord) => {
+    setSelectedApplicant(record);
+    setRemarksDraft(record.employer_remarks ?? "");
+    setErrorMessage("");
+  };
+
+  const closeApplicantDrawer = () => {
+    setSelectedApplicant(null);
+    setRemarksDraft("");
+  };
+
+  const ensureCareerGoalExists = async (
+    record: ApplicantRecord
+  ): Promise<{ ok: true } | { ok: false; error: string }> => {
+    const { data: existingGoal, error: existingErr } = await supabase
+      .from("career_goal")
+      .select("goal_id")
+      .eq("application_id", record.application_id)
+      .maybeSingle();
+
+    if (existingErr) {
+      return { ok: false, error: existingErr.message };
+    }
+
+    if (existingGoal?.goal_id) {
+      return { ok: true };
+    }
+
+    const payload = {
+      user_id: record.student_id,
+      application_id: record.application_id,
+      opportunity_id: record.opportunity_id,
+      parent_goal_id: null,
+      title: `${record.opportunity.title} (${employerCompanyName})`,
+      target_role: record.opportunity.title,
+      target_date: record.opportunity.end_date || null,
+      status: "active",
+    };
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const newGoalId = `CG${Math.floor(100000 + Math.random() * 900000)}`;
+      const { error: insertErr } = await supabase
+        .from("career_goal")
+        .insert([{ goal_id: newGoalId, ...payload }]);
+
+      if (!insertErr) {
+        return { ok: true };
+      }
+
+      if (insertErr.code !== "23505" || attempt === 1) {
+        return { ok: false, error: insertErr.message };
+      }
+    }
+
+    return { ok: false, error: "Unable to generate a unique goal ID." };
+  };
+
+  const syncApplicantState = (
+    applicationId: string,
+    patch: Partial<Pick<ApplicantRecord, "status" | "employer_remarks" | "updated_at">>
   ) => {
-    setUpdatingStatus(newStatus);
+    setApplicants((prev) =>
+      prev.map((item) =>
+        item.application_id === applicationId ? { ...item, ...patch } : item
+      )
+    );
+    setSelectedApplicant((prev) =>
+      prev && prev.application_id === applicationId
+        ? { ...prev, ...patch }
+        : prev
+    );
+  };
+
+  const handleSaveRemarks = async (record: ApplicantRecord) => {
+    const cleanedRemarks = remarksDraft.trim() || null;
+    const updatedAt = new Date().toISOString();
+
+    setUpdatingAction("remarks");
     setErrorMessage("");
     setActionMessage("");
 
     const { error } = await supabase
       .from("application")
-      .update({ status: newStatus })
+      .update({
+        employer_remarks: cleanedRemarks,
+        updated_at: updatedAt,
+      })
+      .eq("application_id", record.application_id);
+
+    if (error) {
+      setErrorMessage(`Failed to save remarks: ${error.message}`);
+    } else {
+      syncApplicantState(record.application_id, {
+        employer_remarks: cleanedRemarks,
+        updated_at: updatedAt,
+      });
+      setRemarksDraft(cleanedRemarks ?? "");
+      setActionMessage(`Remarks saved for ${getDisplayName(record)}.`);
+    }
+
+    setUpdatingAction(null);
+  };
+
+  const handleDecision = async (
+    record: ApplicantRecord,
+    newStatus: DecisionStatus
+  ) => {
+    const currentStatus = normalizeStatus(record.status);
+    if (currentStatus === "withdrawn" || currentStatus === "completed") {
+      return;
+    }
+
+    const finalRemarks =
+      remarksDraft.trim() || defaultRemarksByStatus[newStatus];
+    const updatedAt = new Date().toISOString();
+
+    setUpdatingAction(newStatus);
+    setErrorMessage("");
+    setActionMessage("");
+
+    const { error } = await supabase
+      .from("application")
+      .update({
+        status: newStatus,
+        employer_remarks: finalRemarks,
+        updated_at: updatedAt,
+      })
       .eq("application_id", record.application_id);
 
     if (error) {
       setErrorMessage(`Failed to update applicant status: ${error.message}`);
-    } else {
-      setApplicants((prev) =>
-        prev.map((item) =>
-          item.application_id === record.application_id
-            ? { ...item, status: newStatus }
-            : item
-        )
-      );
-      setSelectedApplicant((prev) =>
-        prev && prev.application_id === record.application_id
-          ? { ...prev, status: newStatus }
-          : prev
-      );
+      setUpdatingAction(null);
+      return;
+    }
+
+    syncApplicantState(record.application_id, {
+      status: newStatus,
+      employer_remarks: finalRemarks,
+      updated_at: updatedAt,
+    });
+    setRemarksDraft(finalRemarks);
+
+    if (newStatus === "accepted") {
+      const goalResult = await ensureCareerGoalExists(record);
+      if (!goalResult.ok) {
+        setErrorMessage(
+          `${getDisplayName(record)} was marked accepted, but creating the Milestone Tracker row failed: ${goalResult.error}`
+        );
+        setUpdatingAction(null);
+        return;
+      }
+
       setActionMessage(
-        `${getDisplayName(record)} has been ${newStatus === "accepted" ? "accepted" : "rejected"
-        } for "${record.opportunity.title}".`
+        `${getDisplayName(record)} has been accepted for "${record.opportunity.title}" and unlocked in the Milestone Tracker.`
+      );
+    } else if (newStatus === "under review") {
+      setActionMessage(
+        `${getDisplayName(record)} is now marked Under Review for "${record.opportunity.title}".`
+      );
+    } else {
+      setActionMessage(
+        `${getDisplayName(record)} has been rejected for "${record.opportunity.title}".`
       );
     }
 
-    setUpdatingStatus(null);
+    setUpdatingAction(null);
   };
 
   const tabs: { label: string; value: StatusTab; count: number }[] = [
     { label: "All Applicants", value: "all", count: statusCounts.all },
-    { label: "Pending Review", value: "submitted", count: statusCounts.submitted },
+    {
+      label: "Pending Review",
+      value: "submitted",
+      count: statusCounts.submitted,
+    },
+    {
+      label: "Under Review",
+      value: "under review",
+      count: statusCounts.underReview,
+    },
     { label: "Accepted", value: "accepted", count: statusCounts.accepted },
     { label: "Rejected", value: "rejected", count: statusCounts.rejected },
+    { label: "Withdrawn", value: "withdrawn", count: statusCounts.withdrawn },
+    { label: "Completed", value: "completed", count: statusCounts.completed },
   ];
+
+  const selectedStatus = selectedApplicant
+    ? normalizeStatus(selectedApplicant.status)
+    : "";
+  const isSelectedLocked =
+    selectedStatus === "withdrawn" || selectedStatus === "completed";
+  const remarksChanged = selectedApplicant
+    ? remarksDraft.trim() !== (selectedApplicant.employer_remarks ?? "").trim()
+    : false;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-10">
@@ -451,17 +692,27 @@ export default function EmployerApplicantsPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">View Applicants</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Review student applications across your opportunities, inspect candidate profiles, and make hiring decisions.
+            Review student applications across your opportunities, inspect
+            candidate profiles, post remarks, and make hiring decisions.
           </p>
         </div>
 
-        <Link
-          href="/employer/opportunities"
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          <BriefcaseBusiness className="h-4 w-4" />
-          Manage Opportunities
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/employer/milestones"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Flag className="h-4 w-4" />
+            Manage Milestones
+          </Link>
+          <Link
+            href="/employer/opportunities"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <BriefcaseBusiness className="h-4 w-4" />
+            Manage Opportunities
+          </Link>
+        </div>
       </div>
 
       {actionMessage && (
@@ -470,7 +721,7 @@ export default function EmployerApplicantsPage() {
           <button
             type="button"
             onClick={() => setActionMessage("")}
-            className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
+            className="cursor-pointer text-emerald-700 hover:text-emerald-900"
             aria-label="Dismiss notification"
           >
             <X className="h-4 w-4" />
@@ -482,7 +733,7 @@ export default function EmployerApplicantsPage() {
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         {/* Status Tabs */}
         <div className="border-b border-slate-200 px-5 pt-5">
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
             {tabs.map((tab) => {
               const active = statusTab === tab.value;
               return (
@@ -493,7 +744,7 @@ export default function EmployerApplicantsPage() {
                     setStatusTab(tab.value);
                     setCurrentPage(1);
                   }}
-                  className={`border-b-2 pb-3 text-sm font-medium transition cursor-pointer ${active
+                  className={`cursor-pointer border-b-2 pb-3 text-sm font-medium transition ${active
                       ? "border-blue-600 text-blue-600"
                       : "border-transparent text-slate-500 hover:text-slate-800"
                     }`}
@@ -531,7 +782,9 @@ export default function EmployerApplicantsPage() {
               className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
               aria-label="Filter by opportunity"
             >
-              <option value="all">All Opportunities ({applicants.length})</option>
+              <option value="all">
+                All Opportunities ({applicants.length})
+              </option>
               {opportunities.map((opp) => (
                 <option key={opp.opportunity_id} value={opp.opportunity_id}>
                   {opp.title} ({opportunityCounts.get(opp.opportunity_id) ?? 0})
@@ -541,7 +794,9 @@ export default function EmployerApplicantsPage() {
 
             <select
               value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
+              onChange={(e) =>
+                setSortOrder(e.target.value as "newest" | "oldest")
+              }
               className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
               aria-label="Sort applicants"
             >
@@ -573,14 +828,19 @@ export default function EmployerApplicantsPage() {
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-12 text-center text-sm text-slate-500">
+                  <td
+                    colSpan={6}
+                    className="px-3 py-12 text-center text-sm text-slate-500"
+                  >
                     Loading applicants...
                   </td>
                 </tr>
               ) : paginatedApplicants.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-3 py-12 text-center">
-                    <p className="text-sm font-medium text-slate-700">No applicants found.</p>
+                    <p className="text-sm font-medium text-slate-700">
+                      No applicants found.
+                    </p>
                     <p className="mt-1 text-xs text-slate-500">
                       {applicants.length === 0
                         ? "Students who apply to your published opportunities will appear here."
@@ -598,24 +858,33 @@ export default function EmployerApplicantsPage() {
                   };
 
                   return (
-                    <tr key={record.application_id} className="transition hover:bg-slate-50">
+                    <tr
+                      key={record.application_id}
+                      className="transition hover:bg-slate-50"
+                    >
                       <td className="px-3 py-4">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700">
                             {name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-900">{name}</p>
+                            <p className="truncate text-sm font-semibold text-slate-900">
+                              {name}
+                            </p>
                             <p className="truncate text-xs text-slate-500">
                               {record.student_email || "No email"}
                             </p>
-                            {(record.profile.university || record.profile.faculty) && (
-                              <p className="mt-0.5 truncate text-xs text-slate-400">
-                                {[record.profile.university, record.profile.faculty]
-                                  .filter(Boolean)
-                                  .join(" · ")}
-                              </p>
-                            )}
+                            {(record.profile.university ||
+                              record.profile.faculty) && (
+                                <p className="mt-0.5 truncate text-xs text-slate-400">
+                                  {[
+                                    record.profile.university,
+                                    record.profile.faculty,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              )}
                           </div>
                         </div>
                       </td>
@@ -625,7 +894,10 @@ export default function EmployerApplicantsPage() {
                           {record.opportunity.title}
                         </p>
                         <p className="mt-0.5 text-xs capitalize text-slate-500">
-                          {record.opportunity.opportunity_type?.replaceAll("_", " ") || "General"}
+                          {record.opportunity.opportunity_type?.replaceAll(
+                            "_",
+                            " "
+                          ) || "General"}
                           {record.opportunity.arrangement
                             ? ` · ${record.opportunity.arrangement}`
                             : ""}
@@ -642,7 +914,8 @@ export default function EmployerApplicantsPage() {
                           )}
                           {matchSummary ? (
                             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                              {matchSummary.matched}/{matchSummary.total} required skills
+                              {matchSummary.matched}/{matchSummary.total}{" "}
+                              required skills
                             </span>
                           ) : (
                             <span className="text-xs text-slate-500">
@@ -668,8 +941,8 @@ export default function EmployerApplicantsPage() {
                       <td className="whitespace-nowrap px-3 py-4 text-right">
                         <button
                           type="button"
-                          onClick={() => setSelectedApplicant(record)}
-                          className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                          onClick={() => openApplicantDrawer(record)}
+                          className="cursor-pointer rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
                         >
                           View Details
                         </button>
@@ -698,7 +971,7 @@ export default function EmployerApplicantsPage() {
               type="button"
               disabled={safeCurrentPage === 1}
               onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+              className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Previous
             </button>
@@ -710,8 +983,10 @@ export default function EmployerApplicantsPage() {
             <button
               type="button"
               disabled={safeCurrentPage >= totalPages}
-              onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+              }
+              className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>
@@ -723,7 +998,7 @@ export default function EmployerApplicantsPage() {
       {selectedApplicant && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-[1px]"
-          onClick={() => setSelectedApplicant(null)}
+          onClick={closeApplicantDrawer}
         >
           <div
             className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl"
@@ -747,8 +1022,8 @@ export default function EmployerApplicantsPage() {
 
               <button
                 type="button"
-                onClick={() => setSelectedApplicant(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                onClick={closeApplicantDrawer}
+                className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 aria-label="Close applicant details"
               >
                 <X className="h-5 w-5" />
@@ -769,13 +1044,19 @@ export default function EmployerApplicantsPage() {
                       <Calendar className="h-3.5 w-3.5 text-slate-400" />
                       Applied on {formatDate(selectedApplicant.applied_at)}
                     </p>
+                    {selectedApplicant.updated_at && (
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Last updated: {formatDate(selectedApplicant.updated_at)}
+                      </p>
+                    )}
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusConfig[selectedApplicant.status]?.badge ??
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusConfig[selectedStatus]?.badge ??
                       "bg-slate-100 text-slate-600"
                       }`}
                   >
-                    {statusConfig[selectedApplicant.status]?.label ?? selectedApplicant.status}
+                    {statusConfig[selectedStatus]?.label ??
+                      selectedApplicant.status}
                   </span>
                 </div>
 
@@ -785,10 +1066,27 @@ export default function EmployerApplicantsPage() {
                     AI Compatibility Score: {selectedApplicant.ai_score}%
                   </div>
                 )}
+
+                {(selectedStatus === "accepted" ||
+                  selectedStatus === "completed") && (
+                    <div className="mt-3 border-t border-blue-100 pt-3">
+                      <Link
+                        href={`/employer/milestones?opportunityId=${selectedApplicant.opportunity_id}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800"
+                      >
+                        {selectedStatus === "completed"
+                          ? "View completed milestones & deliverables"
+                          : "Manage milestones & review deliverables"}
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  )}
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">Student Summary</h3>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Student Summary
+                </h3>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-lg border border-slate-200 p-3">
                     <p className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -814,7 +1112,8 @@ export default function EmployerApplicantsPage() {
                       Academic Year
                     </p>
                     <p className="mt-1 text-sm font-medium text-slate-800">
-                      {selectedApplicant.profile.academic_year || "Not specified"}
+                      {selectedApplicant.profile.academic_year ||
+                        "Not specified"}
                     </p>
                   </div>
                   <div className="rounded-lg border border-slate-200 p-3">
@@ -829,8 +1128,10 @@ export default function EmployerApplicantsPage() {
                 </div>
 
                 <div className="mt-3 rounded-lg border border-slate-200 p-4">
-                  <p className="text-xs font-medium text-slate-400">Bio &amp; Background</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
+                  <p className="text-xs font-medium text-slate-400">
+                    Bio &amp; Background
+                  </p>
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
                     {selectedApplicant.profile.bio_summary ||
                       "This student has not added a bio summary yet."}
                   </p>
@@ -849,7 +1150,8 @@ export default function EmployerApplicantsPage() {
                       );
                       const studentLevel = studentSkill?.numeric_level ?? 0;
                       const isMet = studentLevel >= req.required_level;
-                      const isPartial = studentLevel > 0 && studentLevel < req.required_level;
+                      const isPartial =
+                        studentLevel > 0 && studentLevel < req.required_level;
 
                       return (
                         <div
@@ -857,9 +1159,12 @@ export default function EmployerApplicantsPage() {
                           className="flex items-center justify-between rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm"
                         >
                           <div>
-                            <p className="font-medium text-slate-800">{req.skill_name}</p>
+                            <p className="font-medium text-slate-800">
+                              {req.skill_name}
+                            </p>
                             <p className="text-xs text-slate-500">
-                              Required: L{req.required_level} ({levelLabel(req.required_level)})
+                              Required: L{req.required_level} (
+                              {levelLabel(req.required_level)})
                             </p>
                           </div>
                           <span
@@ -902,47 +1207,142 @@ export default function EmployerApplicantsPage() {
                   </div>
                 )}
               </div>
+
+              {/* Employer Remarks Section */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="employer-remarks"
+                    className="text-sm font-semibold text-slate-900"
+                  >
+                    Employer Remarks
+                  </label>
+                  {!isSelectedLocked && remarksChanged && (
+                    <button
+                      type="button"
+                      disabled={updatingAction !== null}
+                      onClick={() => handleSaveRemarks(selectedApplicant)}
+                      className="cursor-pointer text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
+                    >
+                      {updatingAction === "remarks"
+                        ? "Saving..."
+                        : "Save remarks"}
+                    </button>
+                  )}
+                </div>
+
+                {isSelectedLocked ? (
+                  <p className="mt-2 whitespace-pre-line text-sm text-slate-600">
+                    {selectedApplicant.employer_remarks ||
+                      "No employer remarks recorded."}
+                  </p>
+                ) : (
+                  <>
+                    <textarea
+                      id="employer-remarks"
+                      rows={3}
+                      value={remarksDraft}
+                      onChange={(e) => setRemarksDraft(e.target.value)}
+                      placeholder="Optional note visible to the student (leave blank to use default message on decision)..."
+                      className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      Visible on the student&apos;s Application Tracker timeline.
+                    </p>
+                  </>
+                )}
+              </div>
             </div>
 
+            {/* Footer Actions */}
             <div className="border-t border-slate-200 bg-slate-50 px-6 py-4">
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-slate-500">
-                  Update application decision for this candidate:
-                </p>
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    disabled={
-                      updatingStatus !== null || selectedApplicant.status === "rejected"
-                    }
-                    onClick={() => handleDecision(selectedApplicant, "rejected")}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-                  >
-                    <XCircle className="h-4 w-4" />
-                    {updatingStatus === "rejected"
-                      ? "Rejecting..."
-                      : selectedApplicant.status === "rejected"
-                        ? "Rejected"
-                        : "Reject"}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={
-                      updatingStatus !== null || selectedApplicant.status === "accepted"
-                    }
-                    onClick={() => handleDecision(selectedApplicant, "accepted")}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    {updatingStatus === "accepted"
-                      ? "Accepting..."
-                      : selectedApplicant.status === "accepted"
-                        ? "Accepted"
-                        : "Accept"}
-                  </button>
+              {isSelectedLocked ? (
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs font-medium text-slate-600">
+                    {selectedStatus === "withdrawn"
+                      ? "This student withdrew their application. No further actions are available."
+                      : "This opportunity track is completed and locked."}
+                  </p>
+                  {selectedStatus === "completed" && (
+                    <Link
+                      href={`/employer/milestones?opportunityId=${selectedApplicant.opportunity_id}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                    >
+                      View Track
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <p className="text-xs text-slate-500">
+                    {selectedStatus === "accepted"
+                      ? "Accepted applicants are managed inside Milestones. You can still update remarks above."
+                      : "Update application decision for this candidate:"}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    {selectedStatus !== "accepted" && (
+                      <button
+                        type="button"
+                        disabled={
+                          updatingAction !== null ||
+                          selectedStatus === "under review"
+                        }
+                        onClick={() =>
+                          handleDecision(selectedApplicant, "under review")
+                        }
+                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Eye className="h-4 w-4" />
+                        {updatingAction === "under review"
+                          ? "Updating..."
+                          : selectedStatus === "under review"
+                            ? "Under Review"
+                            : "Mark Under Review"}
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={
+                        updatingAction !== null ||
+                        selectedStatus === "rejected" ||
+                        selectedStatus === "accepted"
+                      }
+                      onClick={() =>
+                        handleDecision(selectedApplicant, "rejected")
+                      }
+                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <XCircle className="h-4 w-4" />
+                      {updatingAction === "rejected"
+                        ? "Rejecting..."
+                        : selectedStatus === "rejected"
+                          ? "Rejected"
+                          : "Reject"}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={
+                        updatingAction !== null ||
+                        selectedStatus === "accepted"
+                      }
+                      onClick={() =>
+                        handleDecision(selectedApplicant, "accepted")
+                      }
+                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      {updatingAction === "accepted"
+                        ? "Accepting..."
+                        : selectedStatus === "accepted"
+                          ? "Accepted"
+                          : "Accept"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

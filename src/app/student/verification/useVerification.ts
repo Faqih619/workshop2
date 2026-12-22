@@ -10,13 +10,22 @@ import type {
   StudentApplication,
 } from "./types";
 
-const ACCEPTED_APP_STATUSES = [
+const ACTIVE_APP_STATUSES = [
   "accepted",
   "ongoing",
   "in_progress",
   "active",
-  "completed",
 ];
+
+function isDeliverableVerified(d: DeliverableRecord): boolean {
+  if (d.verified_flag === true) return true;
+  const status = (d.submission_status || "").trim().toLowerCase();
+  return status === "verified" || status === "approved";
+}
+
+function isEmployerMilestone(m: MilestoneOption): boolean {
+  return !(m as { goal_id?: string | null }).goal_id;
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -117,37 +126,41 @@ export function useVerification() {
           setEditingGithubProfile(false);
         }
 
-        const [
-          ghRes,
-          appRes,
-          oppRes,
-          milestoneRes,
-        ] = await Promise.all([
+        const [ghRes, appRes, oppRes, milestoneRes] = await Promise.all([
           supabase
             .from("github_project")
             .select("*")
             .eq("user_id", activeId)
             .order("created_at", { ascending: false }),
-          supabase
-            .from("application")
-            .select("*")
-            .eq("student_id", activeId),
-          supabase
-            .from("opportunity")
-            .select("*"),
-          supabase
-            .from("milestone")
-            .select("*"),
+          supabase.from("application").select("*").eq("student_id", activeId),
+          supabase.from("opportunity").select("*"),
+          supabase.from("milestone").select("*"),
         ]);
 
         const ghRows = ghRes.data || [];
         const appRows = appRes.data || [];
         const oppRows = oppRes.data || [];
-        const milestoneRows = milestoneRes.data || [];
-
-        console.log("DEBUG APPS & OPPS:", { appRows, oppRows });
+        const loadedMilestones = (milestoneRes.data || []) as MilestoneOption[];
 
         setGithubProjects(ghRows as GitHubProject[]);
+        setMilestones(loadedMilestones);
+
+        // Fetch deliverables before filtering so fully verified opps are hidden immediately
+        const allAppIds = appRows
+          .map((a: any) => a.application_id || a.id)
+          .filter(Boolean);
+
+        let loadedDeliverables: DeliverableRecord[] = [];
+        if (allAppIds.length > 0) {
+          const { data: delivRows } = await supabase
+            .from("deliverable")
+            .select("*")
+            .in("application_id", allAppIds);
+          if (delivRows) {
+            loadedDeliverables = delivRows as DeliverableRecord[];
+            setDeliverables(loadedDeliverables);
+          }
+        }
 
         // Map opportunities by whatever ID field exists (opportunity_id or id)
         const oppMap = new Map<string, any>();
@@ -156,47 +169,95 @@ export function useVerification() {
           if (key) oppMap.set(String(key), o);
         });
 
-        // Match applications to opportunity details
-        const acceptedApps: StudentApplication[] = appRows
-          .filter((a: any) =>
-            ACCEPTED_APP_STATUSES.includes((a.status || "").toLowerCase())
-          )
+        // Only keep active/accepted apps where not all employer milestones are verified
+        const eligibleApps: StudentApplication[] = appRows
+          .filter((a: any) => {
+            const status = String(a.status || "").trim().toLowerCase();
+            if (!ACTIVE_APP_STATUSES.includes(status)) return false;
+
+            const appId = String(a.application_id || a.id || "");
+            const oppKey = String(a.opportunity_id || a.id || "");
+            if (!oppKey) return true;
+
+            const oppMilestones = loadedMilestones.filter(
+              (m) =>
+                isEmployerMilestone(m) &&
+                String(m.opportunity_id || "") === oppKey
+            );
+
+            if (oppMilestones.length === 0) return true;
+
+            const allVerified = oppMilestones.every((m) =>
+              loadedDeliverables.some(
+                (d) =>
+                  String(d.application_id) === appId &&
+                  String(d.milestone_id) === String(m.milestone_id) &&
+                  isDeliverableVerified(d)
+              )
+            );
+
+            return !allVerified;
+          })
           .map((a: any) => {
             const oppKey = String(a.opportunity_id || a.id || "");
             const opp = oppMap.get(oppKey);
             return {
-              application_id: a.application_id || a.id,
+              application_id: String(a.application_id || a.id),
               opportunity_id: oppKey,
               status: a.status,
               opportunity_title: opp?.title || a.title || "Opportunity",
-              opportunity_type: opp?.opportunity_type || "Project contribution",
+              opportunity_type:
+                opp?.opportunity_type || "Project contribution",
               department: opp?.department || null,
-              start_date: opp?.start_date ? String(opp.start_date).slice(0, 10) : null,
-              end_date: opp?.end_date ? String(opp.end_date).slice(0, 10) : null,
+              start_date: opp?.start_date
+                ? String(opp.start_date).slice(0, 10)
+                : null,
+              end_date: opp?.end_date
+                ? String(opp.end_date).slice(0, 10)
+                : null,
               duration_hours: opp?.duration_hours ?? null,
             };
           });
 
-        setApplications(acceptedApps);
-        if (acceptedApps.length > 0) {
-          setSelectedAppId(acceptedApps[0].application_id);
-          setStartDate(acceptedApps[0].start_date || "");
-          setEndDate(acceptedApps[0].end_date || "");
-        }
+        setApplications(eligibleApps);
 
-        if (milestoneRows.length > 0) {
-          setMilestones(milestoneRows as MilestoneOption[]);
-        }
+        if (eligibleApps.length > 0) {
+          const params = new URLSearchParams(window.location.search);
+          const paramAppId = params.get("applicationId");
+          const paramMilestoneId = params.get("milestoneId");
 
-        const allAppIds = appRows.map((a: any) => a.application_id || a.id);
-        if (allAppIds.length > 0) {
-          const { data: delivRows } = await supabase
-            .from("deliverable")
-            .select("*")
-            .in("application_id", allAppIds);
-          if (delivRows) {
-            setDeliverables(delivRows as DeliverableRecord[]);
+          const initialApp =
+            eligibleApps.find((a) => a.application_id === paramAppId) ||
+            eligibleApps[0];
+
+          setSelectedAppId(initialApp.application_id);
+          setStartDate(initialApp.start_date || "");
+          setEndDate(initialApp.end_date || "");
+
+          if (paramMilestoneId) {
+            const isSelectable = loadedMilestones.some((m) => {
+              if (!isEmployerMilestone(m)) return false;
+              if (String(m.opportunity_id || "") !== initialApp.opportunity_id)
+                return false;
+              if (String(m.milestone_id) !== paramMilestoneId) return false;
+              const verified = loadedDeliverables.some(
+                (d) =>
+                  String(d.application_id) === initialApp.application_id &&
+                  String(d.milestone_id) === String(m.milestone_id) &&
+                  isDeliverableVerified(d)
+              );
+              return !verified;
+            });
+
+            if (isSelectable) {
+              setSelectedMilestoneId(paramMilestoneId);
+            }
           }
+        } else {
+          setSelectedAppId("");
+          setSelectedMilestoneId("");
+          setStartDate("");
+          setEndDate("");
         }
       } finally {
         setLoading(false);
@@ -217,15 +278,21 @@ export function useVerification() {
     }
   }
 
-  function getOwnershipRole(repoName: string): "Verified Owner" | "Verified Contributor" {
+  function getOwnershipRole(
+    repoName: string
+  ): "Verified Owner" | "Verified Contributor" {
     const username = extractUsername(githubProfileUrl).toLowerCase();
     const owner = (repoName.split("/")[0] || "").toLowerCase();
-    return username && owner === username ? "Verified Owner" : "Verified Contributor";
+    return username && owner === username
+      ? "Verified Owner"
+      : "Verified Contributor";
   }
 
   function saveGithubProfile() {
     if (!githubProfileUrl.trim()) {
-      setGithubError("Please enter your GitHub profile URL (e.g. https://github.com/username).");
+      setGithubError(
+        "Please enter your GitHub profile URL (e.g. https://github.com/username)."
+      );
       return;
     }
     setGithubError(null);
@@ -393,7 +460,7 @@ export function useVerification() {
     setEvidenceItems((prev) => prev.filter((item) => item.id !== id));
   }
 
-async function handleSubmitDeliverable(e: FormEvent) {
+  async function handleSubmitDeliverable(e: FormEvent) {
     e.preventDefault();
     setEmployerMsg(null);
     setEmployerError(null);
@@ -457,7 +524,9 @@ async function handleSubmitDeliverable(e: FormEvent) {
       setEvidenceItems([]);
       setOutcomes("");
       setSelectedMilestoneId("");
-      setEmployerMsg("Verification request submitted successfully for employer review!");
+      setEmployerMsg(
+        "Verification request submitted successfully for employer review!"
+      );
     } catch (err: any) {
       setEmployerError(err.message || "Failed to submit verification request.");
     } finally {
@@ -468,9 +537,22 @@ async function handleSubmitDeliverable(e: FormEvent) {
   const activeApp = applications.find(
     (a) => a.application_id === selectedAppId
   );
-  const matchingMilestones = milestones.filter(
-    (m) => m.opportunity_id === activeApp?.opportunity_id
-  );
+
+  const matchingMilestones = activeApp
+    ? milestones.filter((m) => {
+      if (!isEmployerMilestone(m)) return false;
+      if (String(m.opportunity_id || "") !== activeApp.opportunity_id) {
+        return false;
+      }
+      const alreadyVerified = deliverables.some(
+        (d) =>
+          String(d.application_id) === activeApp.application_id &&
+          String(d.milestone_id) === String(m.milestone_id) &&
+          isDeliverableVerified(d)
+      );
+      return !alreadyVerified;
+    })
+    : [];
 
   return {
     loading,

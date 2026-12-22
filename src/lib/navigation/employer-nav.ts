@@ -1,9 +1,9 @@
-
 import {
   LayoutDashboard,
   BriefcaseBusiness,
   Building2,
   UserRound,
+  Flag,
   BadgeCheck,
   Star,
 } from "lucide-react";
@@ -35,6 +35,11 @@ export const employerNavigation: NavigationItem[] = [
     name: "View Applicants",
     href: "/employer/applicants",
     icon: UserRound,
+  },
+  {
+    name: "Milestones & Reviews",
+    href: "/employer/milestones",
+    icon: Flag,
   },
   {
     name: "Employer Verification",
