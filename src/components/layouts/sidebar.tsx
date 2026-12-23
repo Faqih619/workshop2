@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import {
@@ -48,12 +49,12 @@ function SidebarContent({
     <>
       {/* Branding */}
       <div className="mb-8 flex shrink-0 items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600">
-          <GraduationCap size={25} />
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+          <Image src="/mintskill-mark.png" alt="MINTskill logo" width={48} height={38} className="h-full w-full object-contain" priority />
         </div>
 
         <div className={compact ? "hidden min-w-0 lg:block" : "min-w-0"}>
-          <h1 className="text-lg font-bold tracking-tight">SkillBridge AI</h1>
+          <h1 className="text-lg font-bold tracking-tight">MINT<span className="text-teal-400">skill</span></h1>
           <p className="text-xs text-slate-400">UTeM</p>
         </div>
       </div>
@@ -82,7 +83,7 @@ function SidebarContent({
               onClick={onMobileClose}
               className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-blue-600 text-white"
+                  ? "bg-[#102B4E] text-white"
                   : "text-slate-300 hover:bg-slate-700 hover:text-white"
               }`}
             >
@@ -107,7 +108,7 @@ function SidebarContent({
               }}
               className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
                 pathname === profileHref
-                  ? "bg-blue-600 text-white"
+                  ? "bg-[#102B4E] text-white"
                   : "text-slate-200 hover:bg-slate-700"
               }`}
             >
