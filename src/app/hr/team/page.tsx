@@ -217,7 +217,7 @@ export default function HrTeamPage() {
   const handleCopy = () => {
     if (!newlyAdded) return;
     navigator.clipboard.writeText(
-      `SkillBridge AI Recruiter Account (${companyName})\nEmail: ${newlyAdded.email}\nTemporary Password: ${newlyAdded.temp_password}`
+      `MINTskill Recruiter Account (${companyName})\nEmail: ${newlyAdded.email}\nTemporary Password: ${newlyAdded.temp_password}`
     );
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -275,7 +275,7 @@ export default function HrTeamPage() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Full Name"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#102B4E]"
           />
           <input
             required
@@ -283,7 +283,7 @@ export default function HrTeamPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Work Email"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#102B4E]"
           />
           <input
             required
@@ -291,19 +291,19 @@ export default function HrTeamPage() {
             value={staffNo}
             onChange={(e) => setStaffNo(e.target.value)}
             placeholder="Staff ID (e.g. NX-ENG-204)"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#102B4E]"
           />
           <input
             type="text"
             value={jobTitle}
             onChange={(e) => setJobTitle(e.target.value)}
             placeholder="Job Title"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#102B4E]"
           />
           <button
             type="submit"
             disabled={adding || !companyId}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#102B4E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50 cursor-pointer"
           >
             <UserPlus className="h-4 w-4" />
             {adding ? "Creating..." : "Add Staff"}
@@ -402,7 +402,7 @@ export default function HrTeamPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleStatusChange(member, "active")}
-                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#102B4E] hover:bg-[#F3F7FA] disabled:opacity-50 cursor-pointer"
                           >
                             <RotateCcw className="h-3.5 w-3.5" /> Reactivate
                           </button>
