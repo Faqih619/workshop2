@@ -181,7 +181,7 @@ export default function AdminDashboard() {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-slate-500">Total Users</p>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#102B4E]">
               <Users className="h-5 w-5" />
             </div>
           </div>
@@ -237,7 +237,7 @@ export default function AdminDashboard() {
             </div>
             <Link
               href="/admin/users"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#102B4E] hover:underline"
             >
               Manage Users <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -288,7 +288,7 @@ export default function AdminDashboard() {
             </div>
             <Link
               href="/admin/opportunities"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#102B4E] hover:underline"
             >
               Moderate All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
