@@ -340,7 +340,7 @@ export default function AdminOpportunities() {
                   }}
                   className={`border-b-2 pb-3 text-sm font-medium transition cursor-pointer ${
                     active
-                      ? "border-blue-600 text-blue-600"
+                      ? "border-[#102B4E] text-[#102B4E]"
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
@@ -363,7 +363,7 @@ export default function AdminOpportunities() {
                 setCurrentPage(1);
               }}
               placeholder="Search by title, company, category, or location..."
-              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
             />
           </div>
         </div>
@@ -506,7 +506,7 @@ export default function AdminOpportunities() {
             <div className="border-b border-slate-200 bg-white px-6 py-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#102B4E]">
                     Student Preview
                   </span>
                   <span className="text-xs text-slate-500">
@@ -565,7 +565,7 @@ export default function AdminOpportunities() {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-lg font-bold text-blue-600">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-lg font-bold text-[#102B4E]">
                       {selectedOpp.company_name.charAt(0)}
                     </div>
                     <div>
@@ -573,7 +573,7 @@ export default function AdminOpportunities() {
                       <p className="text-sm text-slate-500">{selectedOpp.company_name}</p>
                     </div>
                   </div>
-                  <span className="inline-flex self-start rounded-lg bg-blue-600/80 px-5 py-2.5 text-xs font-semibold text-white sm:self-center">
+                  <span className="inline-flex self-start rounded-lg bg-[#102B4E]/90 px-5 py-2.5 text-xs font-semibold text-white sm:self-center">
                     {selectedOpp.status === "open" ? "Apply Now (Preview)" : statusMeta(selectedOpp.status).label}
                   </span>
                 </div>
@@ -676,7 +676,7 @@ export default function AdminOpportunities() {
                           <div key={s.skill_id} className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
                               <span className="font-semibold text-slate-800">{s.skill_name}</span>
-                              <span className="font-medium text-blue-700">
+                              <span className="font-medium text-[#102B4E]">
                                 L{s.required_level} / 5
                               </span>
                             </div>
@@ -685,7 +685,7 @@ export default function AdminOpportunities() {
                                 <div
                                   key={lvl}
                                   className={`h-2 rounded-full ${
-                                    lvl <= s.required_level ? "bg-blue-600" : "bg-slate-200"
+                                    lvl <= s.required_level ? "bg-[#102B4E]" : "bg-slate-200"
                                   }`}
                                 />
                               ))}
