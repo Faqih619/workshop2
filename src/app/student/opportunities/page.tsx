@@ -252,7 +252,7 @@ export default function StudentOpportunities() {
           }}
           className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors cursor-pointer ${
             showSavedOnly
-              ? "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
+              ? "bg-[#102B4E] text-white border-[#102B4E] hover:bg-[#0B1F38]"
               : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
           }`}
         >
@@ -273,7 +273,7 @@ export default function StudentOpportunities() {
             }
           }}
           placeholder="Search by title, company, or skills..."
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#102B4E]"
         />
         <select
           value={selectedLocation}
@@ -295,7 +295,7 @@ export default function StudentOpportunities() {
             setSearchKeyword(searchInput);
             setCurrentPage(1);
           }}
-          className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700 cursor-pointer"
+          className="rounded-lg bg-[#102B4E] px-6 py-3 text-sm font-medium text-white hover:bg-[#0B1F38] cursor-pointer"
         >
           Search
         </button>
@@ -315,7 +315,7 @@ export default function StudentOpportunities() {
                 setMatchScore("Any Match");
                 setCurrentPage(1);
               }}
-              className="text-sm font-medium text-blue-600 hover:underline cursor-pointer"
+              className="text-sm font-medium text-[#102B4E] hover:underline cursor-pointer"
             >
               Clear all
             </button>
@@ -329,7 +329,7 @@ export default function StudentOpportunities() {
                   type="checkbox"
                   checked={selectedTypes.includes(item)}
                   onChange={() => toggleFilter(item, selectedTypes, setSelectedTypes)}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-gray-300 text-[#102B4E] focus:ring-[#159B8C]"
                 />
                 {item}
               </label>
@@ -346,7 +346,7 @@ export default function StudentOpportunities() {
                   type="checkbox"
                   checked={selectedArrangements.includes(item)}
                   onChange={() => toggleFilter(item, selectedArrangements, setSelectedArrangements)}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-gray-300 text-[#102B4E] focus:ring-[#159B8C]"
                 />
                 {item}
               </label>
@@ -367,7 +367,7 @@ export default function StudentOpportunities() {
                     setMatchScore(item);
                     setCurrentPage(1);
                   }}
-                  className="border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="border-gray-300 text-[#102B4E] focus:ring-[#159B8C]"
                 />
                 {item}
               </label>
@@ -416,7 +416,7 @@ export default function StudentOpportunities() {
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 font-semibold text-blue-600">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white font-semibold text-[#102B4E]">
                           {opportunity.company.charAt(0)}
                         </div>
                         <div className="min-w-0">
@@ -424,7 +424,7 @@ export default function StudentOpportunities() {
                           <p className="truncate text-sm text-gray-500">{opportunity.company}</p>
                         </div>
                       </div>
-                      <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                      <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#102B4E]">
                         {opportunity.match}% Match
                       </span>
                     </div>
@@ -464,7 +464,7 @@ export default function StudentOpportunities() {
                       </button>
                       <Link
                         href={`/student/opportunities/${opportunity.opportunity_id}`}
-                        className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white hover:bg-blue-700 cursor-pointer text-center"
+                        className="rounded-lg bg-[#102B4E] px-3 py-2 text-xs font-medium text-white hover:bg-[#0B1F38] cursor-pointer text-center"
                       >
                         View Details
                       </Link>
@@ -490,7 +490,7 @@ export default function StudentOpportunities() {
                   key={page}
                   onClick={() => setCurrentPage(page)}
                   className={`rounded-lg px-3 py-2 text-sm cursor-pointer ${
-                    currentPage === page ? "bg-blue-600 text-white" : "border"
+                    currentPage === page ? "bg-[#102B4E] text-white" : "border"
                   }`}
                 >
                   {page}
