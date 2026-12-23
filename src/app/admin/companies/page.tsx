@@ -193,7 +193,7 @@ export default function AdminCompaniesPage() {
   };
 
   const handleCopyCredentials = (creds: IssuedCredentials) => {
-    const text = `SkillBridge AI Company HR Account (${creds.company_name})\nEmail: ${creds.hr_email}\nTemporary Password: ${creds.temp_password}`;
+    const text = `MINTskill Company HR Account (${creds.company_name})\nEmail: ${creds.hr_email}\nTemporary Password: ${creds.temp_password}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -262,7 +262,7 @@ export default function AdminCompaniesPage() {
                 onClick={() => setTab(t.key)}
                 className={`border-b-2 pb-3 text-sm font-medium transition cursor-pointer ${
                   tab === t.key
-                    ? "border-blue-600 text-blue-600"
+                    ? "border-[#102B4E] text-[#102B4E]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -318,7 +318,7 @@ export default function AdminCompaniesPage() {
                       </td>
                       <td className="px-3 py-4 text-xs">
                         {comp.hr_email ? (
-                          <span className="rounded bg-blue-50 px-2 py-1 font-mono font-medium text-blue-700">
+                          <span className="rounded bg-white px-2 py-1 font-mono font-medium text-[#102B4E]">
                             {comp.hr_email}
                           </span>
                         ) : (
@@ -349,7 +349,7 @@ export default function AdminCompaniesPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleApprove(comp)}
-                              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                              className="rounded-lg bg-[#102B4E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50 cursor-pointer"
                             >
                               {isBusy ? "Provisioning..." : "Provision HR"}
                             </button>
@@ -383,7 +383,7 @@ export default function AdminCompaniesPage() {
           >
             <div className="flex items-start justify-between border-b border-slate-200 px-6 py-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#102B4E]">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -414,7 +414,7 @@ export default function AdminCompaniesPage() {
                       href={selected.website}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-[#102B4E] hover:underline"
                     >
                       {selected.website} <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -461,7 +461,7 @@ export default function AdminCompaniesPage() {
                   type="button"
                   disabled={busyId === selected.company_id}
                   onClick={() => handleApprove(selected)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#102B4E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50 cursor-pointer"
                 >
                   <KeyRound className="h-4 w-4" /> Provision HR Account
                 </button>
