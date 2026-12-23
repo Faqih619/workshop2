@@ -63,19 +63,19 @@ export default function RegisterCompanyPage() {
   return (
     <main className="min-h-screen bg-slate-50 md:grid md:grid-cols-[40%_60%]">
       {/* Left Brand Panel */}
-      <section className="hidden min-h-screen flex-col justify-between bg-[#1e293b] p-12 text-white md:flex">
+      <section className="hidden min-h-screen flex-col justify-between bg-[#102B4E] p-12 text-white md:flex">
         <div>
           <Link href="/" className="inline-flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600">
-              <Layers3 className="h-6 w-6 text-white" />
+            <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+              <img src="/mintskill-mark.png" alt="MINTskill logo" className="h-full w-full object-contain" />
             </div>
             <span className="text-2xl font-semibold tracking-tight">
-              SkillBridge<span className="ml-1 text-blue-400">AI</span>
+              <span className="font-bold">MINT</span><span className="font-bold text-teal-400">skill</span>
             </span>
           </Link>
 
           <div className="mt-14">
-            <span className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600">
+            <span className="rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#102B4E]">
               FOR ORGANIZATIONS
             </span>
             <h1 className="mt-6 text-4xl font-bold leading-tight">
@@ -88,19 +88,19 @@ export default function RegisterCompanyPage() {
 
             <div className="mt-10 space-y-4 rounded-xl bg-[#293a52] p-6 text-sm">
               <div className="flex gap-3">
-                <span className="font-bold text-blue-300">01</span>
+                <span className="font-bold text-teal-300">01</span>
                 <p className="text-slate-200">
                   Submit company details, SSM registration number, and HR contact.
                 </p>
               </div>
               <div className="flex gap-3">
-                <span className="font-bold text-blue-300">02</span>
+                <span className="font-bold text-teal-300">02</span>
                 <p className="text-slate-200">
                   Platform Admin verifies your SSM record and approves your organization.
                 </p>
               </div>
               <div className="flex gap-3">
-                <span className="font-bold text-blue-300">03</span>
+                <span className="font-bold text-teal-300">03</span>
                 <p className="text-slate-200">
                   Receive your official HR credentials to add and verify your recruiters.
                 </p>
@@ -121,7 +121,7 @@ export default function RegisterCompanyPage() {
             <Link href="/" className="font-medium text-slate-500 hover:text-slate-800">
               ← Back to Home
             </Link>
-            <Link href="/login" className="font-semibold text-blue-600 hover:underline">
+            <Link href="/login" className="font-semibold text-[#102B4E] hover:underline">
               Sign in →
             </Link>
           </div>
@@ -151,7 +151,7 @@ export default function RegisterCompanyPage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/"
-                  className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                  className="rounded-lg bg-[#102B4E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B1F38]"
                 >
                   Return Home
                 </Link>
@@ -176,7 +176,7 @@ export default function RegisterCompanyPage() {
           ) : (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#102B4E]">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -204,7 +204,7 @@ export default function RegisterCompanyPage() {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="e.g. Petronas Digital Sdn. Bhd."
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
                   />
                 </div>
 
@@ -219,7 +219,7 @@ export default function RegisterCompanyPage() {
                       value={ssmNumber}
                       onChange={(e) => setSsmNumber(e.target.value)}
                       placeholder="e.g. 202101012345 (1412345-X)"
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
                     />
                   </div>
                   <div>
@@ -231,7 +231,7 @@ export default function RegisterCompanyPage() {
                       value={industry}
                       onChange={(e) => setIndustry(e.target.value)}
                       placeholder="e.g. FinTech, Software, Energy"
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
                     />
                   </div>
                 </div>
@@ -245,7 +245,7 @@ export default function RegisterCompanyPage() {
                     value={website}
                     onChange={(e) => setWebsite(e.target.value)}
                     placeholder="https://www.company.com.my"
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
                   />
                 </div>
 
@@ -262,7 +262,7 @@ export default function RegisterCompanyPage() {
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                       placeholder="e.g. Farah Nabilah"
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
                     />
                   </div>
                   <div>
@@ -275,7 +275,7 @@ export default function RegisterCompanyPage() {
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                       placeholder="hr@company.com.my"
-                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
                     />
                   </div>
                 </div>
@@ -289,14 +289,14 @@ export default function RegisterCompanyPage() {
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
                     placeholder="+60 3-2000 1234"
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mt-2 w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                  className="mt-2 w-full rounded-lg bg-[#102B4E] py-3 text-sm font-semibold text-white transition hover:bg-[#0B1F38] disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? "Submitting..." : "Submit Company for Verification"}
                 </button>
