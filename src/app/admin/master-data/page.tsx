@@ -319,7 +319,7 @@ export default function AdminMasterData() {
             onClick={() => setActiveTab("categories")}
             className={`border-b-2 pb-3 text-sm font-medium transition cursor-pointer ${
               activeTab === "categories"
-                ? "border-blue-600 text-blue-600"
+                ? "border-[#102B4E] text-[#102B4E]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -330,7 +330,7 @@ export default function AdminMasterData() {
             onClick={() => setActiveTab("skills")}
             className={`border-b-2 pb-3 text-sm font-medium transition cursor-pointer ${
               activeTab === "skills"
-                ? "border-blue-600 text-blue-600"
+                ? "border-[#102B4E] text-[#102B4E]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -356,19 +356,19 @@ export default function AdminMasterData() {
                   setNewCategorySlug(toSlug(e.target.value));
                 }}
                 placeholder="Label (e.g. Research Assistant)"
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
               />
               <input
                 type="text"
                 value={newCategorySlug}
                 onChange={(e) => setNewCategorySlug(e.target.value)}
                 placeholder="Slug (e.g. research_assistant)"
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
               />
               <button
                 type="submit"
                 disabled={addingCategory}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#102B4E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 {addingCategory ? "Adding..." : "Add Category"}
@@ -414,7 +414,7 @@ export default function AdminMasterData() {
                                 type="text"
                                 value={editingCategoryLabel}
                                 onChange={(e) => setEditingCategoryLabel(e.target.value)}
-                                className="w-full max-w-xs rounded-lg border border-blue-400 px-2.5 py-1.5 text-sm outline-none"
+                                className="w-full max-w-xs rounded-lg border border-teal-400 px-2.5 py-1.5 text-sm outline-none"
                               />
                             ) : (
                               <span className="text-sm font-semibold text-slate-900">
@@ -512,7 +512,7 @@ export default function AdminMasterData() {
                 value={newSkillName}
                 onChange={(e) => setNewSkillName(e.target.value)}
                 placeholder="Skill name (e.g. Docker)"
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
               />
               <input
                 type="text"
@@ -520,7 +520,7 @@ export default function AdminMasterData() {
                 value={newSkillCategory}
                 onChange={(e) => setNewSkillCategory(e.target.value)}
                 placeholder="Category (e.g. DevOps)"
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
               />
               <datalist id="skill-category-options">
                 {skillCategories.map((c) => (
@@ -530,7 +530,7 @@ export default function AdminMasterData() {
               <button
                 type="submit"
                 disabled={addingSkill}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#102B4E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 {addingSkill ? "Adding..." : "Add Skill"}
@@ -548,14 +548,14 @@ export default function AdminMasterData() {
                   value={skillSearch}
                   onChange={(e) => setSkillSearch(e.target.value)}
                   placeholder="Search skill tags..."
-                  className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#102B4E]"
                 />
               </div>
 
               <select
                 value={skillCategoryFilter}
                 onChange={(e) => setSkillCategoryFilter(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
               >
                 <option value="all">All Categories</option>
                 {skillCategories.map((cat) => (
@@ -600,7 +600,7 @@ export default function AdminMasterData() {
                                 type="text"
                                 value={editingSkillName}
                                 onChange={(e) => setEditingSkillName(e.target.value)}
-                                className="w-full max-w-xs rounded-lg border border-blue-400 px-2.5 py-1.5 text-sm outline-none"
+                                className="w-full max-w-xs rounded-lg border border-teal-400 px-2.5 py-1.5 text-sm outline-none"
                               />
                             ) : (
                               <span className="text-sm font-semibold text-slate-900">
@@ -615,7 +615,7 @@ export default function AdminMasterData() {
                                 list="skill-category-options"
                                 value={editingSkillCategory}
                                 onChange={(e) => setEditingSkillCategory(e.target.value)}
-                                className="w-full max-w-xs rounded-lg border border-blue-400 px-2.5 py-1.5 text-sm outline-none"
+                                className="w-full max-w-xs rounded-lg border border-teal-400 px-2.5 py-1.5 text-sm outline-none"
                               />
                             ) : (
                               <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
