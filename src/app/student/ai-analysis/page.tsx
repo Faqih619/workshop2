@@ -45,7 +45,7 @@ export default function StudentAIAnalysis() {
               type="button"
               onClick={() => handleSelectRole(selectedOpp, true)}
               disabled={isAnalyzing}
-              className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+              className="rounded-lg border border-[#DCE5EE] bg-white px-4 py-2 text-sm font-medium text-[#102B4E] hover:bg-[#F3F7FA] disabled:opacity-50"
             >
               {isAnalyzing ? "Analyzing..." : "Re-analyze"}
             </button>
@@ -105,7 +105,7 @@ export default function StudentAIAnalysis() {
         </div>
       )}
       {statusNote && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-700">
+        <div className="rounded-lg border border-[#DCE5EE] bg-white px-4 py-2.5 text-xs text-[#102B4E]">
           {statusNote}
         </div>
       )}
@@ -127,7 +127,7 @@ export default function StudentAIAnalysis() {
           <button
             type="button"
             onClick={() => setShowRoleModal(true)}
-            className="mt-5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+            className="mt-5 rounded-lg bg-[#102B4E] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0B1F38]"
           >
             Choose target role
           </button>
@@ -137,7 +137,7 @@ export default function StudentAIAnalysis() {
           {/* Target Role Summary Card */}
           <div className="flex flex-col justify-between gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:flex-row md:items-center">
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-base font-semibold text-blue-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-base font-semibold text-[#102B4E]">
                 {view.roleTitle.charAt(0).toUpperCase()}
               </div>
               <div>
@@ -153,7 +153,7 @@ export default function StudentAIAnalysis() {
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Current Match
                 </p>
-                <p className="mt-0.5 text-2xl font-bold text-blue-600">
+                <p className="mt-0.5 text-2xl font-bold text-[#102B4E]">
                   {isAnalyzing ? "..." : `${view.currentMatch}%`}
                 </p>
               </div>
@@ -196,7 +196,7 @@ export default function StudentAIAnalysis() {
 
               <div className="mt-4 flex items-center gap-5 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-blue-600" />
+                  <span className="h-2.5 w-2.5 rounded-xs bg-[#102B4E]" />
                   <span>Your level</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -223,7 +223,7 @@ export default function StudentAIAnalysis() {
                       <div className="col-span-7 space-y-1.5">
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-blue-600 transition-all duration-300"
+                            className="h-full rounded-full bg-[#102B4E] transition-all duration-300"
                             style={{ width: yourBarWidth }}
                           />
                         </div>
@@ -304,7 +304,7 @@ export default function StudentAIAnalysis() {
                 ) : (
                   <button
                     type="button"
-                    className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                    className="mt-4 w-full rounded-lg bg-[#102B4E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0B1F38]"
                   >
                     + Add plan to milestones
                   </button>
@@ -332,7 +332,7 @@ export default function StudentAIAnalysis() {
 
               <a
                 href="#"
-                className="text-xs font-medium text-blue-600 hover:text-blue-700"
+                className="text-xs font-medium text-[#102B4E] hover:text-[#102B4E]"
               >
                 View learning plan →
               </a>
@@ -420,7 +420,7 @@ export default function StudentAIAnalysis() {
               value={modalSearch}
               onChange={(e) => setModalSearch(e.target.value)}
               placeholder="Search by role title, department, or skill..."
-              className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
+              className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#102B4E]"
             />
 
             <div className="mt-3 flex gap-2">
@@ -440,7 +440,7 @@ export default function StudentAIAnalysis() {
                   }
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                     modalTab === tab.key
-                      ? "bg-blue-600 text-white"
+                      ? "bg-[#102B4E] text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                 >
@@ -464,7 +464,7 @@ export default function StudentAIAnalysis() {
                       key={opp.opportunity_id}
                       type="button"
                       onClick={() => handleSelectRole(opp)}
-                      className="w-full rounded-lg border border-slate-200 p-3.5 text-left transition hover:border-blue-500 hover:bg-blue-50/40"
+                      className="w-full rounded-lg border border-slate-200 p-3.5 text-left transition hover:border-[#102B4E] hover:bg-white/40"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-semibold text-slate-900">
@@ -472,7 +472,7 @@ export default function StudentAIAnalysis() {
                         </p>
                         <div className="flex shrink-0 gap-1.5">
                           {isSaved && (
-                            <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700">
+                            <span className="rounded bg-white px-2 py-0.5 text-[10px] font-medium text-[#102B4E]">
                               Saved
                             </span>
                           )}
