@@ -57,7 +57,7 @@ export default function ChangePasswordCard() {
       className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
     >
       <div className="flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#102B4E]">
           <KeyRound className="h-4 w-4" />
         </div>
         <div>
@@ -90,7 +90,7 @@ export default function ChangePasswordCard() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Min. 8 chars, 1 uppercase, 1 number"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-sm outline-none focus:border-[#102B4E]"
             />
             <button
               type="button"
@@ -114,7 +114,7 @@ export default function ChangePasswordCard() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-sm outline-none focus:border-[#102B4E]"
             />
             <button
               type="button"
