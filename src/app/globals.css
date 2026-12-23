@@ -3,16 +3,18 @@
 
 :root {
   /* Brand colours */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --sidebar: #1e293b;
+  --primary: #102B4E;
+  --accent: #159B8C;
+  --accent-soft: #E8F7F5;
+  --primary-hover: #0B1F38;
+  --sidebar: #102B4E;
 
   /* Background colours */
-  --background: #f8fafc;
-  --surface: #ffffff;
+  --background: #FFFFFF;
+  --surface: #FFFFFF;
 
   /* Text colours */
-  --foreground: #1e293b;
+  --foreground: #111827;
   --muted: #64748b;
 
   /* Borders */
@@ -21,6 +23,8 @@
 
 @theme inline {
   --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-sidebar: var(--sidebar);
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -58,4 +62,24 @@ video,
 canvas,
 svg {
   max-width: 100%;
+}
+
+/* MINTskill brand palette: navy-led with restrained teal accents */
+@theme {
+  --color-teal-50: #E8F7F5;
+  --color-teal-100: #D4F0EC;
+  --color-teal-200: #B5E5DE;
+  --color-teal-300: #82D0C5;
+  --color-teal-400: #159B8C;
+  --color-teal-500: #159B8C;
+  --color-teal-600: #11796F;
+  --color-teal-700: #0E625B;
+  --color-teal-800: #102B4E;
+  --color-teal-900: #102B4E;
+}
+
+
+/* MINTskill theme: navy and white, with restrained teal accents. */
+:root {
+  color-scheme: light;
 }
