@@ -21,7 +21,7 @@ import {
 import { usePortfolio } from "./usePortfolio";
 
 const LANG_COLORS: Record<string, string> = {
-  TypeScript: "bg-blue-600",
+  TypeScript: "bg-[#102B4E]",
   JavaScript: "bg-amber-400",
   CSS: "bg-violet-600",
   HTML: "bg-orange-500",
@@ -35,7 +35,7 @@ function getLangColor(lang: string, index: number): string {
   if (LANG_COLORS[lang]) return LANG_COLORS[lang];
   const fallback = [
     "bg-indigo-500",
-    "bg-teal-500",
+    "bg-[#102B4E]",
     "bg-sky-500",
     "bg-fuchsia-500",
   ];
@@ -124,7 +124,7 @@ export default function StudentPortfolio() {
           <button
             type="button"
             onClick={handleSharePortfolio}
-            className="inline-flex w-[136px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
+            className="inline-flex w-[136px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#102B4E] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0B1F38]"
           >
             <Share2 className="h-3.5 w-3.5 shrink-0" />
             <span>{copiedToast ? "Link copied!" : "Share portfolio"}</span>
@@ -148,7 +148,7 @@ export default function StudentPortfolio() {
             <span className="text-xs font-medium text-slate-500">
               Verified records
             </span>
-            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+            <CheckCircle2 className="h-4 w-4 text-[#102B4E]" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
             {stats.totalVerifiedRecords}
@@ -164,7 +164,7 @@ export default function StudentPortfolio() {
             <span className="text-xs font-medium text-slate-500">
               Portfolio score
             </span>
-            <Layers className="h-4 w-4 text-blue-600" />
+            <Layers className="h-4 w-4 text-[#102B4E]" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
             {stats.portfolioScore} / 100
@@ -195,7 +195,7 @@ export default function StudentPortfolio() {
             <span className="text-xs font-medium text-slate-500">
               Verification badges
             </span>
-            <ShieldCheck className="h-4 w-4 text-blue-600" />
+            <ShieldCheck className="h-4 w-4 text-[#102B4E]" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
             {stats.totalBadges}
@@ -224,7 +224,7 @@ export default function StudentPortfolio() {
 
               <Link
                 href="/student/verification"
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-xs font-semibold text-[#102B4E] hover:underline"
               >
                 Manage records →
               </Link>
@@ -262,7 +262,7 @@ export default function StudentPortfolio() {
                   onClick={() => setActiveTab(tab.label)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     activeTab === tab.label
-                      ? "bg-blue-50 font-semibold text-blue-700"
+                      ? "bg-white font-semibold text-[#102B4E]"
                       : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                   }`}
                 >
@@ -289,7 +289,7 @@ export default function StudentPortfolio() {
                   </p>
                   <Link
                     href="/student/verification"
-                    className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                    className="mt-4 inline-block rounded-lg bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38]"
                   >
                     Go to Verification Request →
                   </Link>
@@ -301,11 +301,11 @@ export default function StudentPortfolio() {
                     filteredEmployer.map((item) => (
                       <div
                         key={item.deliverable_id}
-                        className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+                        className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-[#B8CADB] hover:shadow-sm"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex min-w-0 items-start gap-3.5">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#102B4E]">
                               <FileCheck className="h-5 w-5" />
                             </div>
                             <div className="min-w-0">
@@ -346,7 +346,7 @@ export default function StudentPortfolio() {
                           <button
                             type="button"
                             onClick={() => setSelectedEvidence(item)}
-                            className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[#102B4E] hover:underline"
                           >
                             View evidence &amp; issuer →
                           </button>
@@ -363,7 +363,7 @@ export default function StudentPortfolio() {
                       return (
                         <div
                           key={gh.project_id}
-                          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+                          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-[#B8CADB] hover:shadow-sm"
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-start gap-3.5">
@@ -376,7 +376,7 @@ export default function StudentPortfolio() {
                                     href={gh.repo_url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900 hover:text-blue-600"
+                                    className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900 hover:text-[#102B4E]"
                                   >
                                     {gh.repo_name}
                                     <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
@@ -384,7 +384,7 @@ export default function StudentPortfolio() {
                                   <span
                                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                                       isOwner
-                                        ? "bg-blue-50 text-blue-700"
+                                        ? "bg-white text-[#102B4E]"
                                         : "bg-emerald-50 text-emerald-700"
                                     }`}
                                   >
@@ -463,7 +463,7 @@ export default function StudentPortfolio() {
                               href={gh.repo_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-[#102B4E] hover:underline"
                             >
                               Inspect repository
                               <ExternalLink className="h-3 w-3" />
@@ -486,14 +486,14 @@ export default function StudentPortfolio() {
               <h3 className="text-sm font-semibold text-slate-900">
                 Portfolio strength
               </h3>
-              <span className="text-xs font-bold text-blue-600">
+              <span className="text-xs font-bold text-[#102B4E]">
                 {stats.portfolioScore} / 100
               </span>
             </div>
 
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-blue-600 transition-all duration-500"
+                className="h-full rounded-full bg-[#102B4E] transition-all duration-500"
                 style={{ width: `${stats.portfolioScore}%` }}
               />
             </div>
@@ -522,7 +522,7 @@ export default function StudentPortfolio() {
               </h3>
 
               <div className="mt-3 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F7FA] text-xs font-bold text-[#102B4E]">
                   {latestRatedDeliverable.organization
                     .slice(0, 2)
                     .toUpperCase()}
@@ -586,7 +586,7 @@ export default function StudentPortfolio() {
                         {item.organization}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                    <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-[#102B4E]">
                       <Clock className="h-3 w-3" />
                       Pending
                     </span>
@@ -597,7 +597,7 @@ export default function StudentPortfolio() {
 
             <Link
               href="/student/verification"
-              className="mt-4 block text-center text-xs font-semibold text-blue-600 hover:underline"
+              className="mt-4 block text-center text-xs font-semibold text-[#102B4E] hover:underline"
             >
               Track verification requests →
             </Link>
@@ -617,7 +617,7 @@ export default function StudentPortfolio() {
               href="/student/resume"
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
             >
-              <FileText className="h-3.5 w-3.5 text-blue-600" />
+              <FileText className="h-3.5 w-3.5 text-[#102B4E]" />
               Open Resume Generator
             </Link>
           </div>
@@ -679,7 +679,7 @@ export default function StudentPortfolio() {
                       href={url}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-blue-600 hover:bg-blue-50/40"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-[#102B4E] hover:bg-white/40"
                     >
                       <span className="truncate">{url}</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" />
