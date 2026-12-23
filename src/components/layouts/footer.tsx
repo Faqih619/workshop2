@@ -7,7 +7,7 @@ export default function Footer() {
 
       {/* Copyright */}
       <p className="text-xs text-muted">
-        © 2026 SkillBridge AI · Your next step, made clearer.
+        © 2026 MINTskill · Your skills. Your future.
       </p>
 
       {/* Footer links */}
