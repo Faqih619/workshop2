@@ -29,7 +29,7 @@ function getPreviewHost(url: string): string | null {
 }
 
 const LANG_COLORS: Record<string, string> = {
-  TypeScript: "bg-blue-600",
+  TypeScript: "bg-[#102B4E]",
   JavaScript: "bg-amber-400",
   CSS: "bg-violet-600",
   HTML: "bg-orange-500",
@@ -43,7 +43,7 @@ function getLangColor(lang: string, index: number): string {
   if (LANG_COLORS[lang]) return LANG_COLORS[lang];
   const fallback = [
     "bg-indigo-500",
-    "bg-teal-500",
+    "bg-[#102B4E]",
     "bg-sky-500",
     "bg-fuchsia-500",
   ];
@@ -149,7 +149,7 @@ export default function StudentVerification() {
           href="/student/portfolio"
           className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
         >
-          <ShieldCheck className="h-4 w-4 text-blue-600" />
+          <ShieldCheck className="h-4 w-4 text-[#102B4E]" />
           View verified portfolio
         </Link>
       </div>
@@ -161,14 +161,14 @@ export default function StudentVerification() {
           onClick={() => setActiveTab("employer")}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
             activeTab === "employer"
-              ? "bg-white text-blue-600 shadow-xs"
+              ? "bg-white text-[#102B4E] shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
           <ShieldCheck className="h-4 w-4" />
           Employer Verification
           {hasSubmitted && (
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#102B4E]">
               {pendingDeliverables.length}
             </span>
           )}
@@ -179,7 +179,7 @@ export default function StudentVerification() {
           onClick={() => setActiveTab("github")}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
             activeTab === "github"
-              ? "bg-white text-blue-600 shadow-xs"
+              ? "bg-white text-[#102B4E] shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -188,7 +188,7 @@ export default function StudentVerification() {
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
               activeTab === "github"
-                ? "bg-blue-50 text-blue-700"
+                ? "bg-white text-[#102B4E]"
                 : "bg-slate-200/80 text-slate-600"
             }`}
           >
@@ -243,14 +243,14 @@ export default function StudentVerification() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
                   hasSubmitted
-                    ? "bg-blue-50 text-blue-700"
+                    ? "bg-white text-[#102B4E]"
                     : "bg-slate-50 text-slate-400"
                 }`}
               >
                 <span
                   className={`flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-bold ${
                     hasSubmitted
-                      ? "bg-blue-600 text-white"
+                      ? "bg-[#102B4E] text-white"
                       : "bg-slate-300 text-white"
                   }`}
                 >
@@ -296,7 +296,7 @@ export default function StudentVerification() {
                   <select
                     value={selectedAppId}
                     onChange={(e) => handleSelectApplication(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
                   >
                     {applications.map((app) => (
                       <option
@@ -323,7 +323,7 @@ export default function StudentVerification() {
                       min={activeApp?.start_date || undefined}
                       max={activeApp?.end_date || undefined}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
                     />
                   </div>
 
@@ -338,7 +338,7 @@ export default function StudentVerification() {
                       min={startDate || activeApp?.start_date || undefined}
                       max={activeApp?.end_date || undefined}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
                     />
                   </div>
 
@@ -370,7 +370,7 @@ export default function StudentVerification() {
                       required
                       value={selectedMilestoneId}
                       onChange={(e) => setSelectedMilestoneId(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
                     >
                       <option value="">Select a milestone to submit for</option>
                       {matchingMilestones.map((m) => (
@@ -398,7 +398,7 @@ export default function StudentVerification() {
                     value={outcomes}
                     onChange={(e) => setOutcomes(e.target.value)}
                     placeholder="Describe your completed deliverables, features built, and outcomes..."
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
                   />
                 </div>
 
@@ -416,7 +416,7 @@ export default function StudentVerification() {
                           className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs"
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#102B4E]">
                               {item.kind === "file" ? (
                                 <FileText className="h-4 w-4" />
                               ) : (
@@ -441,7 +441,7 @@ export default function StudentVerification() {
                                 href={item.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
+                                className="inline-flex items-center gap-1 font-medium text-[#102B4E] hover:underline"
                               >
                                 Open
                                 <ExternalLink className="h-3 w-3" />
@@ -463,7 +463,7 @@ export default function StudentVerification() {
                   <div className="space-y-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/40 p-4">
                     <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs transition hover:bg-slate-50">
                       <span className="flex items-center gap-2 font-medium text-slate-700">
-                        <Upload className="h-4 w-4 text-blue-600" />
+                        <Upload className="h-4 w-4 text-[#102B4E]" />
                         Click to choose file (PDF, ZIP, image, video)
                       </span>
                       <span className="text-[11px] text-slate-400">
@@ -487,7 +487,7 @@ export default function StudentVerification() {
                         value={linkInput}
                         onChange={(e) => setLinkInput(e.target.value)}
                         placeholder="Or paste evidence URL (https://github.com/..., Figma, Drive)"
-                        className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
+                        className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#102B4E]"
                       />
                       <button
                         type="button"
@@ -521,7 +521,7 @@ export default function StudentVerification() {
                               onClick={() =>
                                 handleAttachGitHubEvidence(project)
                               }
-                              className="inline-flex max-w-[200px] items-center gap-1 truncate rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 disabled:cursor-default disabled:border-emerald-200 disabled:bg-emerald-50 disabled:text-emerald-700"
+                              className="inline-flex max-w-[200px] items-center gap-1 truncate rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-[#B8CADB] hover:bg-white/50 hover:text-[#102B4E] disabled:cursor-default disabled:border-emerald-200 disabled:bg-emerald-50 disabled:text-emerald-700"
                             >
                               <span className="truncate">
                                 {alreadyAdded
@@ -543,7 +543,7 @@ export default function StudentVerification() {
                               if (found) handleAttachGitHubEvidence(found);
                               e.target.value = "";
                             }}
-                            className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 outline-none hover:border-blue-300 focus:border-blue-500"
+                            className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 outline-none hover:border-[#B8CADB] focus:border-[#102B4E]"
                           >
                             <option value="" disabled>
                               + More repos ({githubProjects.length - 3}) ▾
@@ -571,8 +571,8 @@ export default function StudentVerification() {
                     )}
 
                     {typingPreviewHost && (
-                      <div className="flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-[11px]">
-                        <span className="truncate text-blue-800">
+                      <div className="flex items-center justify-between rounded-lg border border-[#E8EEF4] bg-white/60 px-3 py-2 text-[11px]">
+                        <span className="truncate text-[#102B4E]">
                           Link preview: <strong>{typingPreviewHost}</strong> —{" "}
                           {linkInput.trim()}
                         </span>
@@ -580,7 +580,7 @@ export default function StudentVerification() {
                           href={linkInput.trim()}
                           target="_blank"
                           rel="noreferrer"
-                          className="ml-2 shrink-0 font-semibold text-blue-600 hover:underline"
+                          className="ml-2 shrink-0 font-semibold text-[#102B4E] hover:underline"
                         >
                           Test link ↗
                         </a>
@@ -608,7 +608,7 @@ export default function StudentVerification() {
                     type="checkbox"
                     checked={confirmed}
                     onChange={(e) => setConfirmed(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                    className="h-4 w-4 rounded border-slate-300 text-[#102B4E]"
                   />
                   I confirm these deliverables are my work and the evidence is
                   accurate.
@@ -629,7 +629,7 @@ export default function StudentVerification() {
                   <button
                     type="submit"
                     disabled={!isFormComplete || submittingRequest}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#102B4E] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#0B1F38] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                   >
                     <Upload className="h-4 w-4" />
                     {submittingRequest
@@ -663,7 +663,7 @@ export default function StudentVerification() {
                   </p>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="w-16 shrink-0 rounded bg-blue-50 px-2 py-0.5 text-center font-semibold text-blue-700">
+                  <span className="w-16 shrink-0 rounded bg-white px-2 py-0.5 text-center font-semibold text-[#102B4E]">
                     Pending
                   </span>
                   <p className="text-slate-500">
@@ -722,7 +722,7 @@ export default function StudentVerification() {
                 <div className="flex items-start gap-2.5">
                   <Clock
                     className={`mt-0.5 h-4 w-4 shrink-0 ${
-                      hasSubmitted ? "text-blue-600" : "text-slate-300"
+                      hasSubmitted ? "text-[#102B4E]" : "text-slate-300"
                     }`}
                   />
                   <div>
@@ -791,14 +791,14 @@ export default function StudentVerification() {
               <div>
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                    <GitBranch className="h-3.5 w-3.5 text-blue-600" />
+                    <GitBranch className="h-3.5 w-3.5 text-[#102B4E]" />
                     My GitHub Profile
                   </span>
                   {!editingGithubProfile && (
                     <button
                       type="button"
                       onClick={() => setEditingGithubProfile(true)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#102B4E] hover:underline"
                     >
                       <Pencil className="h-3 w-3" />
                       Edit
@@ -813,12 +813,12 @@ export default function StudentVerification() {
                       value={githubProfileUrl}
                       onChange={(e) => setGithubProfileUrl(e.target.value)}
                       placeholder="https://github.com/your-username"
-                      className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
+                      className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#102B4E]"
                     />
                     <button
                       type="button"
                       onClick={saveGithubProfile}
-                      className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                      className="rounded-lg bg-[#102B4E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38]"
                     >
                       Save
                     </button>
@@ -838,12 +838,12 @@ export default function StudentVerification() {
                     value={repoUrlInput}
                     onChange={(e) => setRepoUrlInput(e.target.value)}
                     placeholder="https://github.com/owner/repository"
-                    className="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-xs text-slate-700 outline-none focus:border-[#102B4E]"
                   />
                   <button
                     type="submit"
                     disabled={crawling}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#102B4E] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0B1F38] disabled:opacity-50"
                   >
                     <Code2 className="h-4 w-4" />
                     {crawling ? "Crawling..." : "Crawl & Verify"}
@@ -891,7 +891,7 @@ export default function StudentVerification() {
                   const isOwner = roleLabel === "Verified Owner";
 
                   return (
-                    <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition duration-200 hover:border-blue-300 hover:shadow-md">
+                    <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition duration-200 hover:border-[#B8CADB] hover:shadow-md">
                       <div>
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
@@ -903,7 +903,7 @@ export default function StudentVerification() {
                                 href={latest.repo_url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 truncate text-base font-semibold text-slate-900 hover:text-blue-600"
+                                className="inline-flex items-center gap-1.5 truncate text-base font-semibold text-slate-900 hover:text-[#102B4E]"
                               >
                                 {latest.repo_name}
                                 <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -911,7 +911,7 @@ export default function StudentVerification() {
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                                   isOwner
-                                    ? "bg-blue-50 text-blue-700"
+                                    ? "bg-white text-[#102B4E]"
                                     : "bg-emerald-50 text-emerald-700"
                                 }`}
                               >
@@ -1012,7 +1012,7 @@ export default function StudentVerification() {
                 return (
                   <div
                     key={project.project_id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition duration-200 hover:border-blue-300 hover:shadow-md"
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition duration-200 hover:border-[#B8CADB] hover:shadow-md"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
@@ -1021,7 +1021,7 @@ export default function StudentVerification() {
                             href={project.repo_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex max-w-full items-center gap-1.5 truncate text-sm font-semibold text-slate-900 hover:text-blue-600"
+                            className="inline-flex max-w-full items-center gap-1.5 truncate text-sm font-semibold text-slate-900 hover:text-[#102B4E]"
                           >
                             <span className="truncate">{project.repo_name}</span>
                             <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -1031,7 +1031,7 @@ export default function StudentVerification() {
                             <span
                               className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                                 isOwner
-                                  ? "bg-blue-50 text-blue-700"
+                                  ? "bg-white text-[#102B4E]"
                                   : "bg-emerald-50 text-emerald-700"
                               }`}
                             >
