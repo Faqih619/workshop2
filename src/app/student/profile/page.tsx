@@ -532,7 +532,7 @@ export default function StudentProfilePage() {
           type="button"
           onClick={() => editing ? saveProfile() : setEditing(true)}
           disabled={savingProfile}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#102B4E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0B1F38] disabled:opacity-60"
         >
           {savingProfile
             ? <Loader2 size={16} className="animate-spin" />
@@ -565,7 +565,7 @@ export default function StudentProfilePage() {
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex flex-col items-center text-center">
               <div className="relative">
-                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-blue-50 bg-blue-50 text-2xl font-bold text-blue-600">
+                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-[#E8EEF4] bg-white text-2xl font-bold text-[#102B4E]">
                   {profile.profile_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -577,7 +577,7 @@ export default function StudentProfilePage() {
                     initials || "NS"
                   )}
                 </div>
-                <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-sm transition hover:bg-blue-700">
+                <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#102B4E] text-white shadow-sm transition hover:bg-[#0B1F38]">
                   {uploadingPhoto
                     ? <Loader2 size={15} className="animate-spin" />
                     : <Camera size={15} />}
@@ -645,14 +645,14 @@ export default function StudentProfilePage() {
                 <span className="text-xs font-medium text-slate-600">
                   Profile completion
                 </span>
-                <span className="text-xs font-bold text-blue-600">
+                <span className="text-xs font-bold text-[#102B4E]">
                   {completion}%
                 </span>
               </div>
 
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-blue-600 transition-all"
+                  className="h-full rounded-full bg-[#102B4E] transition-all"
                   style={{ width: `${completion}%` }}
                 />
               </div>
@@ -730,7 +730,7 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => setEditing(!editing)}
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-xs font-semibold text-[#102B4E] hover:underline"
               >
                 {editing ? "Cancel editing" : "Edit details"}
               </button>
@@ -788,7 +788,7 @@ export default function StudentProfilePage() {
                 value={profile.bio_summary}
                 onChange={(e) => updateProfile("bio_summary", e.target.value)}
                 placeholder="Introduce yourself, your interests and your strengths..."
-                className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500"
+                className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE] disabled:bg-slate-50 disabled:text-slate-500"
               />
             </div>
 
@@ -798,7 +798,7 @@ export default function StudentProfilePage() {
                   type="button"
                   onClick={saveProfile}
                   disabled={savingProfile}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#102B4E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-60"
                 >
                   {savingProfile
                     ? <Loader2 size={15} className="animate-spin" />
@@ -825,7 +825,7 @@ export default function StudentProfilePage() {
               <button
                 type="button"
                 onClick={() => setShowAddSkill(!showAddSkill)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102B4E] hover:underline"
               >
                 {showAddSkill ? <X size={15} /> : <Plus size={15} />}
                 {showAddSkill ? "Close" : "Add skill"}
@@ -834,11 +834,11 @@ export default function StudentProfilePage() {
 
             {/* Add skill */}
             {showAddSkill && (
-              <div className="mt-5 flex flex-col gap-3 rounded-lg border border-blue-100 bg-blue-50/50 p-4 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-3 rounded-lg border border-[#E8EEF4] bg-white/50 p-4 sm:flex-row">
                 <select
                   value={newSkillId}
                   onChange={(e) => setNewSkillId(e.target.value)}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-[#102B4E]"
                 >
                   <option value="">Choose a skill from database</option>
                   {availableSkills.map((skill) => (
@@ -852,7 +852,7 @@ export default function StudentProfilePage() {
                   type="button"
                   onClick={addSkill}
                   disabled={!newSkillId}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="rounded-lg bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50"
                 >
                   Add to matrix
                 </button>
@@ -868,7 +868,7 @@ export default function StudentProfilePage() {
                   onClick={() => setActiveTab(tab)}
                   className={`relative pb-3 text-xs font-semibold transition ${
                     activeTab === tab
-                      ? "text-blue-600"
+                      ? "text-[#102B4E]"
                       : "text-slate-400 hover:text-slate-700"
                   }`}
                 >
@@ -879,7 +879,7 @@ export default function StudentProfilePage() {
                     </span>
                   )}
                   {activeTab === tab && (
-                    <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-blue-600" />
+                    <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-[#102B4E]" />
                   )}
                 </button>
               ))}
@@ -944,8 +944,8 @@ export default function StudentProfilePage() {
                                 onClick={() => updateSkillLevel(skill.skill_id, String(n))}
                                 className={`flex h-6 w-6 items-center justify-center rounded text-[10px] font-semibold transition ${
                                   n <= level
-                                    ? "bg-blue-600 text-white"
-                                    : "bg-slate-100 text-slate-400 hover:bg-blue-100"
+                                    ? "bg-[#102B4E] text-white"
+                                    : "bg-slate-100 text-slate-400 hover:bg-[#F3F7FA]"
                                 }`}
                               >
                                 {n}
@@ -959,7 +959,7 @@ export default function StudentProfilePage() {
                             level >= 4
                               ? "bg-green-50 text-green-700"
                               : level === 3
-                                ? "bg-blue-50 text-blue-700"
+                                ? "bg-white text-[#102B4E]"
                                 : "bg-amber-50 text-amber-700"
                           }`}>
                             {levelLabel}
@@ -1003,7 +1003,7 @@ export default function StudentProfilePage() {
                 type="button"
                 onClick={saveSkills}
                 disabled={savingSkills}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#102B4E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-60"
               >
                 {savingSkills
                   ? <Loader2 size={15} className="animate-spin" />
@@ -1015,9 +1015,9 @@ export default function StudentProfilePage() {
 
           {/* Database information note */}
           <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-            <Star className="mt-0.5 shrink-0 text-blue-500" size={16} />
+            <Star className="mt-0.5 shrink-0 text-teal-500" size={16} />
             <p className="text-[11px] leading-5 text-slate-500">
-              Your skill matrix is based on the skills available in the SkillBridge AI database. Your proficiency levels are self-assessed and can be updated anytime.
+              Your skill matrix is based on the skills available in the MINTskill database. Your proficiency levels are self-assessed and can be updated anytime.
             </p>
           </div>
 
@@ -1050,7 +1050,7 @@ function FormField({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500"
+        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE] disabled:bg-slate-50 disabled:text-slate-500"
       />
     </div>
   );
@@ -1067,7 +1067,7 @@ function InfoItem({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="mt-0.5 text-blue-500">{icon}</div>
+      <div className="mt-0.5 text-teal-500">{icon}</div>
       <div className="min-w-0">
         <p className="text-[10px] text-slate-400">{label}</p>
         <p className="mt-1 break-words text-xs font-medium text-slate-700">
