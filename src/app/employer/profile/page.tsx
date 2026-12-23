@@ -11,7 +11,7 @@ export default function EmployerProfilePage() {
       </div>
 
       <section className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#102B4E]">
           <Building2 className="h-6 w-6" />
         </div>
         <h2 className="mt-4 text-base font-semibold text-slate-900">
