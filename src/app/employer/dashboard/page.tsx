@@ -262,7 +262,7 @@ export default function EmployerDashboard() {
           </Link>
           <Link
             href="/employer/opportunities/create"
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#102B4E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0B1F38]"
           >
             <Plus className="h-4 w-4" />
             Create Opportunity
@@ -281,7 +281,7 @@ export default function EmployerDashboard() {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-slate-500">Active Opportunities</p>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#102B4E]">
               <BriefcaseBusiness className="h-5 w-5" />
             </div>
           </div>
@@ -344,7 +344,7 @@ export default function EmployerDashboard() {
             </div>
             <Link
               href="/employer/opportunities"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#102B4E] hover:underline"
             >
               Manage all
               <ArrowRight className="h-3.5 w-3.5" />
@@ -361,7 +361,7 @@ export default function EmployerDashboard() {
               </p>
               <Link
                 href="/employer/opportunities/create"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Post Opportunity
@@ -419,7 +419,7 @@ export default function EmployerDashboard() {
                       </Link>
                       <Link
                         href={editRoute}
-                        className="rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100"
+                        className="rounded-md border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#102B4E] hover:bg-[#F3F7FA]"
                       >
                         Edit
                       </Link>
@@ -440,7 +440,7 @@ export default function EmployerDashboard() {
             </div>
             <Link
               href="/employer/applicants"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#102B4E] hover:underline"
             >
               View all
               <ArrowRight className="h-3.5 w-3.5" />
@@ -467,7 +467,7 @@ export default function EmployerDashboard() {
                   className="flex items-start justify-between gap-3 px-5 py-3.5 transition hover:bg-slate-50"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-blue-700">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#102B4E]">
                       {app.student_name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
