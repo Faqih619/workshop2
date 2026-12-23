@@ -48,8 +48,8 @@ const statusStyles: Record<AccountStatus, { label: string; badge: string }> = {
 };
 
 const roleStyles: Record<string, { label: string; cls: string }> = {
-  student: { label: "Student", cls: "bg-blue-50 text-blue-700" },
-  hr: { label: "Company HR", cls: "bg-teal-50 text-teal-700" },
+  student: { label: "Student", cls: "bg-white text-[#102B4E]" },
+  hr: { label: "Company HR", cls: "bg-white text-[#102B4E]" },
   employer: { label: "Employer", cls: "bg-indigo-50 text-indigo-700" },
   admin: { label: "Admin", cls: "bg-purple-50 text-purple-700" },
 };
@@ -313,7 +313,7 @@ export default function AdminUsers() {
                   }}
                   className={`border-b-2 pb-3 text-sm font-medium transition cursor-pointer ${
                     active
-                      ? "border-blue-600 text-blue-600"
+                      ? "border-[#102B4E] text-[#102B4E]"
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
@@ -336,7 +336,7 @@ export default function AdminUsers() {
                 setCurrentPage(1);
               }}
               placeholder="Search by name, email, company, or user code..."
-              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
             />
           </div>
         </div>
@@ -638,7 +638,7 @@ export default function AdminUsers() {
                   type="button"
                   disabled={updatingId === selectedUser.user_id}
                   onClick={() => handleStatusUpdate(selectedUser, "active")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#102B4E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" /> Reactivate User
                 </button>
