@@ -77,7 +77,7 @@ const CATEGORY_BADGE_STYLES: Record<string, string> = {
 
 const STATUS_BADGE_STYLES: Record<string, string> = {
   Upcoming: "bg-slate-100 text-slate-700 border-slate-200",
-  "In progress": "bg-blue-50 text-blue-700 border-blue-200",
+  "In progress": "bg-white text-[#102B4E] border-[#DCE5EE]",
   Completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
 };
 
@@ -613,7 +613,7 @@ function StudentMilestonesContent() {
 
           <button
             onClick={openCreateGoalModal}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102B4E] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0B1F38]"
           >
             <Plus className="h-4 w-4" />
             New Career Goal
@@ -641,7 +641,7 @@ function StudentMilestonesContent() {
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#102B4E]">
                     <Target className="h-4 w-4" />
                   </div>
                   <div>
@@ -662,7 +662,7 @@ function StudentMilestonesContent() {
 
               {personalCareerGoals.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
-                  <FolderKanban className="h-9 w-9 text-blue-500" />
+                  <FolderKanban className="h-9 w-9 text-teal-500" />
                   <h3 className="mt-3 text-base font-semibold text-slate-900">
                     No personal career goals set yet
                   </h3>
@@ -672,7 +672,7 @@ function StudentMilestonesContent() {
                   </p>
                   <button
                     onClick={openCreateGoalModal}
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38]"
                   >
                     <Plus className="h-4 w-4" />
                     Create Career Goal
@@ -698,11 +698,11 @@ function StudentMilestonesContent() {
                       <div
                         key={goal.goal_id}
                         onClick={() => setActiveGoal(goal)}
-                        className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs transition hover:border-blue-300 hover:shadow-md"
+                        className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs transition hover:border-[#B8CADB] hover:shadow-md"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE5EE] bg-white px-3 py-1 text-xs font-semibold text-[#102B4E]">
                               <Target className="h-3.5 w-3.5" />
                               Career Goal
                             </span>
@@ -727,7 +727,7 @@ function StudentMilestonesContent() {
                             </div>
                           </div>
 
-                          <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-blue-600">
+                          <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-[#102B4E]">
                             {goal.title}
                           </h3>
 
@@ -744,13 +744,13 @@ function StudentMilestonesContent() {
                               <span className="font-medium text-slate-600">
                                 {done} of {goalItems.length} milestones completed
                               </span>
-                              <span className="font-bold text-blue-600">
+                              <span className="font-bold text-[#102B4E]">
                                 {pct}%
                               </span>
                             </div>
                             <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                               <div
-                                className="h-full rounded-full bg-blue-600 transition-all"
+                                className="h-full rounded-full bg-[#102B4E] transition-all"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -762,7 +762,7 @@ function StudentMilestonesContent() {
                               {formatDisplayDate(goal.target_date)}
                             </span>
 
-                            <span className="inline-flex items-center gap-1 font-semibold text-blue-600">
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#102B4E]">
                               Open Roadmap
                               <ArrowRight className="h-4 w-4" />
                             </span>
@@ -859,8 +859,8 @@ function StudentMilestonesContent() {
                           <button
                             onClick={(e) => openAssignModal(oppTrack, e)}
                             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${linkedGoal
-                              ? "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
-                              : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-600"
+                              ? "border-[#DCE5EE] bg-white text-[#102B4E] hover:bg-[#F3F7FA]"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-[#B8CADB] hover:text-[#102B4E]"
                               }`}
                           >
                             <Link2 className="h-3.5 w-3.5" />
@@ -915,7 +915,7 @@ function StudentMilestonesContent() {
                   <select
                     value={selectedParentGoalId}
                     onChange={(e) => setSelectedParentGoalId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   >
                     <option value="">
                       Leave as Standalone Accepted Opportunity
@@ -939,7 +939,7 @@ function StudentMilestonesContent() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="rounded-xl bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50"
                   >
                     {saving ? "Saving..." : "Save Link"}
                   </button>
@@ -976,7 +976,7 @@ function StudentMilestonesContent() {
                     placeholder="e.g., Land a Software Engineering Internship for Summer 2027"
                     value={goalTitleDraft}
                     onChange={(e) => setGoalTitleDraft(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   />
                 </div>
 
@@ -989,7 +989,7 @@ function StudentMilestonesContent() {
                     placeholder="e.g., Full-Stack Developer"
                     value={goalRoleDraft}
                     onChange={(e) => setGoalRoleDraft(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   />
                 </div>
 
@@ -1001,7 +1001,7 @@ function StudentMilestonesContent() {
                     type="date"
                     value={goalDateDraft}
                     onChange={(e) => setGoalDateDraft(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   />
                 </div>
 
@@ -1016,7 +1016,7 @@ function StudentMilestonesContent() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="rounded-xl bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50"
                   >
                     {saving ? "Saving..." : "Save Career Goal"}
                   </button>
@@ -1044,7 +1044,7 @@ function StudentMilestonesContent() {
               setSelectedCategory("All");
               setSelectedStatus("All");
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102B4E] hover:text-[#102B4E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Overview
@@ -1058,7 +1058,7 @@ function StudentMilestonesContent() {
 
         <button
           onClick={openCreateMilestoneModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102B4E] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0B1F38]"
         >
           <Plus className="h-4 w-4" />
           Add milestone
@@ -1079,7 +1079,7 @@ function StudentMilestonesContent() {
               <div
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isAcceptedOpportunityTrack
                   ? "bg-emerald-50 text-emerald-600"
-                  : "bg-blue-50 text-blue-600"
+                  : "bg-white text-[#102B4E]"
                   }`}
               >
                 {isAcceptedOpportunityTrack ? (
@@ -1092,7 +1092,7 @@ function StudentMilestonesContent() {
                 <span
                   className={`text-xs font-semibold uppercase tracking-wider ${isAcceptedOpportunityTrack
                     ? "text-emerald-600"
-                    : "text-blue-600"
+                    : "text-[#102B4E]"
                     }`}
                 >
                   {isAcceptedOpportunityTrack
@@ -1113,7 +1113,7 @@ function StudentMilestonesContent() {
             {!isAcceptedOpportunityTrack && (
               <button
                 onClick={(e) => openEditGoalModal(activeGoal, e)}
-                className="shrink-0 text-xs font-medium text-slate-500 hover:text-blue-600"
+                className="shrink-0 text-xs font-medium text-slate-500 hover:text-[#102B4E]"
               >
                 Edit goal
               </button>
@@ -1145,13 +1145,13 @@ function StudentMilestonesContent() {
                 Milestone Progress ({completedCount} of {totalCount} milestones
                 completed)
               </span>
-              <span className="font-bold text-blue-600">
+              <span className="font-bold text-[#102B4E]">
                 {progressPercent}%
               </span>
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${isAcceptedOpportunityTrack ? "bg-emerald-600" : "bg-blue-600"
+                className={`h-full rounded-full transition-all duration-500 ${isAcceptedOpportunityTrack ? "bg-emerald-600" : "bg-[#102B4E]"
                   }`}
                 style={{ width: `${progressPercent}%` }}
               />
@@ -1167,11 +1167,11 @@ function StudentMilestonesContent() {
               {totalCount}
             </span>
           </div>
-          <div className="flex items-center justify-between rounded-xl bg-blue-50/70 px-3.5 py-2.5">
-            <span className="text-xs font-medium text-blue-700">
+          <div className="flex items-center justify-between rounded-xl bg-white/70 px-3.5 py-2.5">
+            <span className="text-xs font-medium text-[#102B4E]">
               In progress
             </span>
-            <span className="text-lg font-bold text-blue-700">
+            <span className="text-lg font-bold text-[#102B4E]">
               {inProgressCount}
             </span>
           </div>
@@ -1220,7 +1220,7 @@ function StudentMilestonesContent() {
             onChange={(e) =>
               setSelectedStatus(e.target.value as "All" | MilestoneStatus)
             }
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-[#102B4E] focus:outline-none"
           >
             {STATUSES.map((st) => (
               <option key={st} value={st}>
@@ -1234,7 +1234,7 @@ function StudentMilestonesContent() {
       {/* Milestone Cards */}
       {filteredMilestones.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
-          <Sparkles className="h-9 w-9 text-blue-500" />
+          <Sparkles className="h-9 w-9 text-teal-500" />
           <h3 className="mt-3 text-base font-semibold text-slate-900">
             No milestones found
           </h3>
@@ -1243,7 +1243,7 @@ function StudentMilestonesContent() {
           </p>
           <button
             onClick={openCreateMilestoneModal}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38]"
           >
             <Plus className="h-4 w-4" />
             Add milestone
@@ -1339,7 +1339,7 @@ function StudentMilestonesContent() {
 
                   <button
                     onClick={() => handleCycleStatus(item)}
-                    className="mt-3 inline-flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50"
+                    className="mt-3 inline-flex w-full items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-[#102B4E] transition hover:bg-white"
                   >
                     <span>
                       {isDone
@@ -1382,7 +1382,7 @@ function StudentMilestonesContent() {
                   placeholder="e.g., Complete frontend responsive prototype"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                 />
               </div>
 
@@ -1395,7 +1395,7 @@ function StudentMilestonesContent() {
                   placeholder="Checkpoint details or learning steps..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                 />
               </div>
 
@@ -1413,7 +1413,7 @@ function StudentMilestonesContent() {
                         setActionLabel(DEFAULT_ACTION_BY_CATEGORY[val]);
                       }
                     }}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   >
                     <option value="Learning">Learning</option>
                     <option value="Portfolio">Portfolio</option>
@@ -1431,7 +1431,7 @@ function StudentMilestonesContent() {
                     onChange={(e) =>
                       setStatus(e.target.value as MilestoneStatus)
                     }
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   >
                     <option value="Upcoming">Upcoming</option>
                     <option value="In progress">In progress</option>
@@ -1449,7 +1449,7 @@ function StudentMilestonesContent() {
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   />
                 </div>
 
@@ -1461,7 +1461,7 @@ function StudentMilestonesContent() {
                     type="text"
                     value={actionLabel}
                     onChange={(e) => setActionLabel(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1477,7 +1477,7 @@ function StudentMilestonesContent() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="rounded-xl bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."
@@ -1517,7 +1517,7 @@ function StudentMilestonesContent() {
                   required
                   value={goalTitleDraft}
                   onChange={(e) => setGoalTitleDraft(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                 />
               </div>
 
@@ -1529,7 +1529,7 @@ function StudentMilestonesContent() {
                   type="text"
                   value={goalRoleDraft}
                   onChange={(e) => setGoalRoleDraft(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                 />
               </div>
 
@@ -1541,7 +1541,7 @@ function StudentMilestonesContent() {
                   type="date"
                   value={goalDateDraft}
                   onChange={(e) => setGoalDateDraft(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
                 />
               </div>
 
@@ -1556,7 +1556,7 @@ function StudentMilestonesContent() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="rounded-xl bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50"
                 >
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
