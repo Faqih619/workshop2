@@ -41,7 +41,7 @@ const workspaceConfig = {
   },
   admin: {
     workspaceLabel: "Admin Workspace",
-    institutionName: "SkillBridge AI Administration",
+    institutionName: "MINTskill Administration",
     accountName: "Administrator",
     accountEmail: "admin@skillbridge.ai",
   },
