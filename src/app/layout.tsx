@@ -8,8 +8,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "SkillBridge AI",
-  description: "SkillBridge AI - Student Career Development Platform",
+  title: "MINTskill",
+  description: "MINTskill - Student Career Development Platform",
 };
 
 export default function RootLayout({
