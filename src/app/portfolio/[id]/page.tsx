@@ -151,7 +151,7 @@ function TechnologyBadge({
       <span>{name}</span>
       {verified && (
         <CheckCircle2
-          className="h-4 w-4 shrink-0 text-blue-600"
+          className="h-4 w-4 shrink-0 text-[#102B4E]"
           aria-label="Verified in code"
         />
       )}
@@ -181,7 +181,7 @@ function ProjectSnapshot({
           : "border-b border-slate-200"
       }`}
     >
-      <div className="flex items-center justify-between border-b border-blue-100 pb-3">
+      <div className="flex items-center justify-between border-b border-[#E8EEF4] pb-3">
         <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-600">
           Repository snapshot
         </span>
@@ -199,7 +199,7 @@ function ProjectSnapshot({
             {leadLanguage}
           </p>
         </div>
-        <div className="shrink-0 border-l border-blue-100 pl-5 text-right">
+        <div className="shrink-0 border-l border-[#E8EEF4] pl-5 text-right">
           <p className="text-2xl font-semibold">{fileCount}</p>
           <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-600">
             files scanned
@@ -247,7 +247,7 @@ function ProjectSnapshot({
             );
           })
         ) : (
-          <p className="rounded-md border border-dashed border-blue-200 bg-white/70 px-3 py-2 text-[10px] text-slate-600">
+          <p className="rounded-md border border-dashed border-[#DCE5EE] bg-white/70 px-3 py-2 text-[10px] text-slate-600">
             Language distribution is not available for this repository.
           </p>
         )}
@@ -256,7 +256,7 @@ function ProjectSnapshot({
       <div className="mt-5 border-t border-slate-200 pt-3">
         <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-600">
           <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-[#102B4E]" />
             Repository scanned
           </span>
           <span>{detectedToolCount} tools detected</span>
@@ -306,8 +306,6 @@ function PublicProfileContent() {
   const [faculty, setFaculty] = useState("");
   const [academicYear, setAcademicYear] = useState("");
   const [bio, setBio] = useState("");
-  const [profileImageUrl, setProfileImageUrl] = useState("");
-  const [profileImageError, setProfileImageError] = useState(false);
   const [profileSkills, setProfileSkills] = useState<string[]>([]);
   const [careerReadiness, setCareerReadiness] = useState<number | null>(null);
   const [verifiedDeliverables, setVerifiedDeliverables] = useState<
@@ -342,9 +340,7 @@ function PublicProfileContent() {
             .maybeSingle(),
           supabase
             .from("profile")
-            .select(
-              "full_name, university, faculty, academic_year, bio_summary, profile_image_url"
-            )
+            .select("full_name, university, faculty, academic_year, bio_summary")
             .eq("user_id", studentId)
             .maybeSingle(),
           supabase.from("deliverable").select("*"),
@@ -408,10 +404,6 @@ function PublicProfileContent() {
             setAcademicYear(profileRes.data.academic_year);
           }
           if (profileRes.data.bio_summary) setBio(profileRes.data.bio_summary);
-          if (profileRes.data.profile_image_url) {
-            setProfileImageUrl(profileRes.data.profile_image_url);
-            setProfileImageError(false);
-          }
         }
 
         const skillMap = new Map<string, string>();
@@ -541,14 +533,14 @@ function PublicProfileContent() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white text-slate-900 print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-600 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#102B4E] text-white">
               <Layers3 className="h-5 w-5" />
             </span>
             <span>
               <span className="block text-xs font-extrabold tracking-[0.16em]">
                 SKILLBRIDGE AI
               </span>
-              <span className="block text-[9px] font-semibold tracking-[0.16em] text-blue-700">
+              <span className="block text-[9px] font-semibold tracking-[0.16em] text-[#102B4E]">
                 VERIFIED STUDENT PROFILE
               </span>
             </span>
@@ -564,7 +556,7 @@ function PublicProfileContent() {
             {studentEmail && (
               <a
                 href="#contact"
-                className="rounded-md bg-blue-600 px-4 py-2.5 text-[11px] font-bold text-white transition hover:bg-blue-700"
+                className="rounded-md bg-[#102B4E] px-4 py-2.5 text-[11px] font-bold text-white transition hover:bg-[#0B1F38]"
               >
                 Connect
               </a>
@@ -587,9 +579,9 @@ function PublicProfileContent() {
             <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(16rem,0.46fr)]">
                 <div className="py-2 sm:py-5 md:pr-10">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-700">
+                    <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#102B4E]">
                       <BadgeCheck className="h-4 w-4" />
-                      SkillBridge AI · Verified Profile
+                      MINTskill · Verified Profile
                     </span>
                     <span className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500">
                       Student profile · skills · experience
@@ -602,7 +594,7 @@ function PublicProfileContent() {
 
                   <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium text-slate-600">
                     <span className="inline-flex items-center gap-1.5">
-                      <GraduationCap className="h-4 w-4 text-blue-600" />
+                      <GraduationCap className="h-4 w-4 text-[#102B4E]" />
                       {faculty || "Emerging professional"}
                     </span>
                     {academicYear && (
@@ -615,14 +607,14 @@ function PublicProfileContent() {
 
                   <p className="mt-6 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
                     {bio ||
-                      "A student builder turning ideas into practical work. Explore the skills, projects, and experience verified through SkillBridge AI."}
+                      "A student builder turning ideas into practical work. Explore the skills, projects, and experience verified through MINTskill."}
                   </p>
 
                   <div className="mt-8 flex flex-wrap gap-3">
                     {studentEmail && (
                       <a
                         href={`mailto:${studentEmail}`}
-                        className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-5 py-3 text-xs font-bold text-white transition hover:bg-blue-700"
+                        className="inline-flex items-center gap-2 rounded-md bg-[#102B4E] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#0B1F38]"
                       >
                         <Mail className="h-4 w-4" />
                         Contact student
@@ -642,20 +634,10 @@ function PublicProfileContent() {
                 <aside className="flex items-center justify-center border-t border-slate-300 py-8 md:border-l-2 md:border-t-0 md:pl-10">
                   <div className="flex w-full max-w-sm flex-col items-center text-center">
                     <div className="relative">
-                      <div className="flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-[#DDE1E5] text-5xl font-bold tracking-tight text-[#172554]">
-                        {profileImageUrl && !profileImageError ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={profileImageUrl}
-                            alt={`${studentName} profile`}
-                            className="h-full w-full object-cover"
-                            onError={() => setProfileImageError(true)}
-                          />
-                        ) : (
-                          initials || "SB"
-                        )}
+                      <div className="flex h-48 w-48 items-center justify-center rounded-full border border-slate-300 bg-[#DDE1E5] text-5xl font-bold tracking-tight text-[#172554]">
+                        {initials || "SB"}
                       </div>
-                      <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#EEF0F2] bg-blue-600 text-white">
+                      <span className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#EEF0F2] bg-[#102B4E] text-white">
                         <Check className="h-4 w-4 stroke-[3]" />
                       </span>
                     </div>
@@ -686,7 +668,7 @@ function PublicProfileContent() {
                       (stat.label === "Employer rating" && avgRating === "—") ||
                       (stat.label === "Career readiness" && careerReadiness === null)
                         ? "text-sm text-slate-600 sm:text-base"
-                        : `text-3xl sm:text-4xl ${stat.label === "Career readiness" ? "text-blue-700" : "text-[#172554]"}`
+                        : `text-3xl sm:text-4xl ${stat.label === "Career readiness" ? "text-[#102B4E]" : "text-[#172554]"}`
                     }`}>
                       {stat.value}
                     </p>
@@ -702,7 +684,7 @@ function PublicProfileContent() {
         <section id="skills" className="scroll-mt-20 border-t border-slate-300 bg-[#F5F6F7] px-5 py-12 sm:px-8 sm:py-16">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.7fr_1.3fr]">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#102B4E]">
                 Skills
               </p>
               <h2 className="mt-3 max-w-sm text-4xl font-semibold leading-tight tracking-[-0.04em] sm:text-5xl">
@@ -715,15 +697,15 @@ function PublicProfileContent() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <article className="rounded-xl border border-slate-300 border-t-2 border-t-blue-600 bg-white p-6 shadow-sm shadow-slate-900/10">
+              <article className="rounded-xl border border-slate-300 border-t-2 border-t-teal-600 bg-white p-6 shadow-sm shadow-slate-900/10">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-blue-50 text-blue-700">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-white text-[#102B4E]">
                       <ShieldCheck className="h-5 w-5" />
                     </span>
                     <h3 className="mt-5 text-lg font-bold">Verified in code</h3>
                   </div>
-                  <span className="rounded-md bg-blue-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-blue-700">
+                  <span className="rounded-md bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#102B4E]">
                     GitHub
                   </span>
                 </div>
@@ -772,7 +754,7 @@ function PublicProfileContent() {
           <div className="mx-auto max-w-7xl">
             <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#102B4E]">
                   Projects
                 </p>
                 <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
@@ -795,7 +777,7 @@ function PublicProfileContent() {
               </div>
             ) : visibleProjects.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm shadow-slate-900/5">
-                <Code2 className="mx-auto h-8 w-8 text-blue-600" />
+                <Code2 className="mx-auto h-8 w-8 text-[#102B4E]" />
                 <p className="mt-4 text-base font-semibold">Project evidence is on its way.</p>
                 <p className="mt-2 text-xs text-slate-500">
                   Verified repositories will appear here when they are added.
@@ -810,14 +792,14 @@ function PublicProfileContent() {
                   return (
                     <article
                       key={project.project_id}
-                      className="group overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-950 shadow-sm shadow-slate-900/10 transition-colors hover:border-blue-300 lg:first:col-span-2 lg:first:grid lg:first:grid-cols-[1.1fr_0.9fr]"
+                      className="group overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-950 shadow-sm shadow-slate-900/10 transition-colors hover:border-[#B8CADB] lg:first:col-span-2 lg:first:grid lg:first:grid-cols-[1.1fr_0.9fr]"
                     >
                       <ProjectSnapshot project={project} index={index} />
                       <div className="flex flex-col justify-between p-5 sm:p-7">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-blue-700">
-                              <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
+                            <span className="inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#102B4E]">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#102B4E]" />
                               GitHub verified
                             </span>
                             {project.stars > 0 && (
@@ -868,7 +850,7 @@ function PublicProfileContent() {
                               href={project.repo_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-[10px] font-bold text-white transition hover:bg-blue-700"
+                              className="inline-flex items-center gap-2 rounded-md bg-[#102B4E] px-4 py-2.5 text-[10px] font-bold text-white transition hover:bg-[#0B1F38]"
                             >
                               <Code2 className="h-3.5 w-3.5" />
                               Explore repo
@@ -902,7 +884,7 @@ function PublicProfileContent() {
         <section id="proof" className="scroll-mt-20 border-t border-slate-300 bg-[#F5F6F7] px-5 py-12 sm:px-8 sm:py-16">
           <div className="mx-auto max-w-7xl">
             <div className="mb-9 max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#102B4E]">
                 Trusted outcomes
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
@@ -917,7 +899,7 @@ function PublicProfileContent() {
               <div className="grid gap-8 rounded-xl border border-slate-300 bg-white p-6 shadow-sm shadow-slate-900/10 md:grid-cols-[0.85fr_1.15fr] lg:p-8">
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-md bg-slate-100 px-3 py-2 text-[9px] font-bold uppercase tracking-wider text-slate-700">
-                    <ShieldCheck className="h-4 w-4 text-blue-600" />
+                    <ShieldCheck className="h-4 w-4 text-[#102B4E]" />
                     Employer review process
                   </span>
                   <h3 className="mt-5 text-2xl font-semibold tracking-tight text-[#172554]">
@@ -950,7 +932,7 @@ function PublicProfileContent() {
                       Review dimensions
                     </p>
                     <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold text-slate-500">
-                      <BadgeCheck className="h-3.5 w-3.5 text-blue-600" />
+                      <BadgeCheck className="h-3.5 w-3.5 text-[#102B4E]" />
                       Employer-verified criteria
                     </span>
                   </div>
@@ -969,7 +951,7 @@ function PublicProfileContent() {
                           <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">
                             Focus {String(index + 1).padStart(2, "0")}
                           </p>
-                          <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#102B4E]" />
                         </div>
                         <p className="mt-2 text-sm font-bold text-slate-800">{category}</p>
                         <p className="mt-1 text-[10px] leading-5 text-slate-500">
@@ -988,13 +970,13 @@ function PublicProfileContent() {
                 {verifiedDeliverables.map((item) => (
                   <article
                     key={item.deliverable_id}
-                    className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm shadow-slate-900/10 transition-colors hover:border-blue-300"
+                    className="rounded-xl border border-slate-300 bg-white p-6 shadow-sm shadow-slate-900/10 transition-colors hover:border-[#B8CADB]"
                   >
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-white text-[#102B4E]">
                         <CheckCircle2 className="h-5 w-5" />
                       </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-blue-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#102B4E]">
                         Employer verified
                       </span>
                     </div>
@@ -1025,7 +1007,7 @@ function PublicProfileContent() {
                           href={item.file_url.split("\n")[0]}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[10px] font-bold text-blue-700 hover:text-blue-900"
+                          className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#102B4E] hover:text-[#102B4E]"
                         >
                           View evidence
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -1040,14 +1022,14 @@ function PublicProfileContent() {
             {testimonials.length > 0 && (
               <div className="mt-12">
                 <div className="mb-5 flex items-center gap-2">
-                  <BadgeCheck className="h-4 w-4 text-blue-600" />
+                  <BadgeCheck className="h-4 w-4 text-[#102B4E]" />
                   <h3 className="text-sm font-bold">Employer feedback</h3>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   {testimonials.map((item) => (
                     <blockquote
                       key={`feedback-${item.deliverable_id}`}
-                      className="rounded-xl border-l-2 border-blue-600 bg-white p-6 shadow-sm shadow-slate-900/5"
+                      className="rounded-xl border-l-2 border-[#102B4E] bg-white p-6 shadow-sm shadow-slate-900/5"
                     >
                       <p className="text-sm leading-7 text-slate-700">
                         “{item.employer_feedback ||
@@ -1073,8 +1055,8 @@ function PublicProfileContent() {
         <section id="contact" className="scroll-mt-20 border-t border-slate-300 bg-[#ECEFF2] px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">
-                SkillBridge AI
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#102B4E]">
+                MINTskill
               </p>
               <h2 className="mt-3 text-5xl font-semibold tracking-[-0.05em] text-[#172554] sm:text-6xl">
                 Start a conversation.
@@ -1087,7 +1069,7 @@ function PublicProfileContent() {
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={`mailto:${studentEmail}`}
-                  className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-6 py-3.5 text-xs font-bold text-white shadow-sm shadow-blue-900/10 transition hover:bg-blue-700"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#102B4E] px-6 py-3.5 text-xs font-bold text-white shadow-sm shadow-teal-900/10 transition hover:bg-[#0B1F38]"
                 >
                   <Mail className="h-4 w-4" />
                   Email student
@@ -1123,7 +1105,7 @@ function PublicProfileContent() {
       <footer className="border-t border-slate-200 bg-white px-5 py-6 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 text-[10px] font-medium text-slate-500 sm:flex-row">
           <span>{studentName} · {university}</span>
-          <span>Verified Student Profile · SkillBridge AI</span>
+          <span>Verified Student Profile · MINTskill</span>
         </div>
       </footer>
     </div>
