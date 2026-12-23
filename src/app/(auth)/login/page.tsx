@@ -115,19 +115,19 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen bg-white md:grid md:grid-cols-[41%_59%]">
       {/* LEFT BRAND PANEL */}
-      <section className="hidden min-h-screen flex-col justify-between bg-[#1e293b] p-12 text-white md:flex lg:p-16">
+      <section className="hidden min-h-screen flex-col justify-between bg-[#102B4E] p-12 text-white md:flex lg:p-16">
         <div>
           <Link href="/" className="inline-flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600">
-              <Layers3 className="h-7 w-7 text-white" strokeWidth={2.2} />
+            <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+              <img src="/mintskill-mark.png" alt="MINTskill logo" className="h-full w-full object-contain" />
             </div>
             <span className="text-2xl font-medium tracking-tight">
-              SkillBridge<span className="ml-1 text-blue-400">AI</span>
+              <span className="font-bold">MINT</span><span className="font-bold text-teal-400">skill</span>
             </span>
           </Link>
 
           <div className="mt-16">
-            <span className="rounded-md bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600">
+            <span className="rounded-md bg-white px-3 py-2 text-xs font-semibold text-[#102B4E]">
               YOUR CAREER, CONNECTED
             </span>
 
@@ -147,14 +147,14 @@ export default function LoginPage() {
             <div className="mt-14 rounded-xl bg-[#293a52] p-6 lg:p-7">
               <div className="mb-7 flex items-center justify-between">
                 <h2 className="font-semibold">Your career, in focus</h2>
-                <span className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600">
+                <span className="rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#102B4E]">
                   Personalized
                 </span>
               </div>
 
               <div className="space-y-6">
                 <div className="flex gap-5">
-                  <span className="font-semibold text-blue-300">01</span>
+                  <span className="font-semibold text-teal-300">01</span>
                   <div>
                     <p className="font-medium">Discover your strengths</p>
                     <p className="mt-1 text-sm text-slate-300">
@@ -164,7 +164,7 @@ export default function LoginPage() {
                 </div>
 
                 <div className="flex gap-5">
-                  <span className="font-semibold text-blue-300">02</span>
+                  <span className="font-semibold text-teal-300">02</span>
                   <div>
                     <p className="font-medium">Build what comes next</p>
                     <p className="mt-1 text-sm text-slate-300">
@@ -174,7 +174,7 @@ export default function LoginPage() {
                 </div>
 
                 <div className="flex gap-5">
-                  <span className="font-semibold text-blue-300">03</span>
+                  <span className="font-semibold text-teal-300">03</span>
                   <div>
                     <p className="font-medium">Connect with opportunity</p>
                     <p className="mt-1 text-sm text-slate-300">
@@ -215,20 +215,20 @@ export default function LoginPage() {
           {/* MOBILE LOGO */}
           <div className="mb-10 md:hidden">
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600">
-                <Layers3 className="h-6 w-6 text-white" strokeWidth={2.2} />
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+                <img src="/mintskill-mark.png" alt="MINTskill logo" className="h-full w-full object-contain" />
               </div>
               <span className="text-xl font-medium tracking-tight text-slate-900">
-                SkillBridge<span className="ml-1 text-blue-600">AI</span>
+                <span className="font-bold">MINT</span><span className="font-bold text-[#102B4E]">skill</span>
               </span>
             </Link>
           </div>
 
           <div className="mb-16 text-right text-sm text-slate-500">
-            New to SkillBridge?{" "}
+            New to MINTskill?{" "}
             <Link
               href="/register"
-              className="font-semibold text-blue-600 hover:underline"
+              className="font-semibold text-[#102B4E] hover:underline"
             >
               Create an account
               <ArrowRight className="ml-1 inline h-3 w-3" />
@@ -253,7 +253,7 @@ export default function LoginPage() {
                   onClick={() => setRole("student")}
                   className={`flex items-center justify-center gap-2 rounded-md border p-3 text-sm transition ${
                     role === "student"
-                      ? "border-blue-200 bg-white font-semibold text-blue-600 shadow-sm"
+                      ? "border-[#DCE5EE] bg-white font-semibold text-[#102B4E] shadow-sm"
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
@@ -266,7 +266,7 @@ export default function LoginPage() {
                   onClick={() => setRole("employer")}
                   className={`flex items-center justify-center gap-2 rounded-md border p-3 text-sm transition ${
                     role === "employer"
-                      ? "border-blue-200 bg-white font-semibold text-blue-600 shadow-sm"
+                      ? "border-[#DCE5EE] bg-white font-semibold text-[#102B4E] shadow-sm"
                       : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
                 >
@@ -293,7 +293,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
                 autoComplete="email"
-                className="w-full rounded-md border border-slate-200 p-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-md border border-slate-200 p-3 text-sm outline-none transition focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
               />
             </div>
 
@@ -309,13 +309,13 @@ export default function LoginPage() {
 
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-blue-600 hover:underline"
+                  className="text-xs text-[#102B4E] hover:underline"
                 >
                   Forgot password?
                 </Link>
               </div>
 
-              <div className="flex rounded-md border border-slate-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+              <div className="flex rounded-md border border-slate-200 focus-within:border-[#102B4E] focus-within:ring-2 focus-within:ring-[#DCE5EE]">
                 <input
                   id="password"
                   required
@@ -331,7 +331,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="px-3 text-slate-500 hover:text-blue-600"
+                  className="px-3 text-slate-500 hover:text-[#102B4E]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -356,7 +356,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 p-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#102B4E] p-3.5 font-semibold text-white transition hover:bg-[#0B1F38] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? "Signing in..." : "Sign in"}
               {!loading && <ArrowRight className="h-4 w-4" />}
@@ -371,7 +371,7 @@ export default function LoginPage() {
           </div>
 
           <div className="flex items-start justify-center gap-2 text-center text-xs leading-5 text-slate-500">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#102B4E]" />
             <p>
               Secure access with your university or employer account.
               <br />
@@ -381,7 +381,7 @@ export default function LoginPage() {
 
           {/* FOOTER */}
           <footer className="mt-16 flex justify-between text-xs text-slate-400">
-            <span>© 2026 SkillBridge AI</span>
+            <span>© 2026 MINTskill</span>
             <span>Privacy · Terms · Help</span>
           </footer>
         </div>
