@@ -60,7 +60,7 @@ const initialForm: OpportunityForm = {
 };
 
 const inputClass =
-  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]";
 
 const labelClass = "text-sm font-medium text-slate-700";
 
@@ -692,7 +692,7 @@ export default function CreateOpportunity() {
                               type="checkbox"
                               checked={selected}
                               onChange={() => toggleSkill(skill)}
-                              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                              className="h-4 w-4 rounded border-slate-300 text-[#102B4E] focus:ring-[#159B8C]"
                             />
                             <span className="text-slate-700">{skill.skill_name}</span>
                           </label>
@@ -711,7 +711,7 @@ export default function CreateOpportunity() {
             <div className="mt-5 border-t border-slate-200 pt-4">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-800">Selected Skills</h3>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#102B4E]">
                   {selectedSkills.length} selected
                 </span>
               </div>
@@ -766,7 +766,7 @@ export default function CreateOpportunity() {
                   type="checkbox"
                   checked={form.allow_ai_matching}
                   onChange={(e) => updateField("allow_ai_matching", e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600"
+                  className="mt-1 h-4 w-4 rounded border-slate-300 text-[#102B4E]"
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-800">Allow AI matching</span>
@@ -779,7 +779,7 @@ export default function CreateOpportunity() {
                   type="checkbox"
                   checked={form.notify_new_applicants}
                   onChange={(e) => updateField("notify_new_applicants", e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600"
+                  className="mt-1 h-4 w-4 rounded border-slate-300 text-[#102B4E]"
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-800">Notify about new applicants</span>
@@ -797,7 +797,7 @@ export default function CreateOpportunity() {
             <button
               type="button"
               onClick={() => setShowPreview(true)}
-              className="mt-4 w-full rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100 cursor-pointer"
+              className="mt-4 w-full rounded-lg border border-[#DCE5EE] bg-white px-4 py-2.5 text-sm font-medium text-[#102B4E] hover:bg-[#F3F7FA] cursor-pointer"
             >
               Preview Full Detail Page
             </button>
@@ -823,7 +823,7 @@ export default function CreateOpportunity() {
                   {/* Scrollable Preview Body */}
                   <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
                     <div className="mx-auto max-w-6xl space-y-6 pb-12">
-                      <span className="inline-block text-sm font-medium text-blue-600">
+                      <span className="inline-block text-sm font-medium text-[#102B4E]">
                         ← Back to Opportunity Hub
                       </span>
 
@@ -831,7 +831,7 @@ export default function CreateOpportunity() {
                       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex items-center gap-4">
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl font-bold text-blue-600">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold text-[#102B4E]">
                               {form.title ? form.title.charAt(0).toUpperCase() : "C"}
                             </div>
                             <div>
@@ -843,7 +843,7 @@ export default function CreateOpportunity() {
                           <button
                             type="button"
                             disabled
-                            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm opacity-90 cursor-not-allowed"
+                            className="rounded-lg bg-[#102B4E] px-6 py-3 text-sm font-semibold text-white shadow-sm opacity-90 cursor-not-allowed"
                           >
                             Apply Now
                           </button>
@@ -939,7 +939,7 @@ export default function CreateOpportunity() {
                                   <div key={skill.skill_id} className="space-y-1.5">
                                     <div className="flex items-center justify-between text-xs">
                                       <span className="font-semibold text-gray-800">{skill.skill_name}</span>
-                                      <span className="font-medium text-blue-700">
+                                      <span className="font-medium text-[#102B4E]">
                                         L{skill.required_level} / 5
                                       </span>
                                     </div>
@@ -948,7 +948,7 @@ export default function CreateOpportunity() {
                                         <div
                                           key={lvl}
                                           className={`h-2 rounded-full ${
-                                            lvl <= skill.required_level ? "bg-blue-600" : "bg-gray-200"
+                                            lvl <= skill.required_level ? "bg-[#102B4E]" : "bg-gray-200"
                                           }`}
                                         />
                                       ))}
@@ -983,7 +983,7 @@ export default function CreateOpportunity() {
               type="button"
               disabled={submitting}
               onClick={() => handleSubmit(false)}
-              className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="w-full rounded-lg bg-[#102B4E] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#0B1F38] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {submitting ? "Saving..." : isEditing && originalStatus === "open" ? "Save Changes" : "Publish Opportunity"}
             </button>
