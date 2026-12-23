@@ -451,7 +451,7 @@ export default function StudentDashboard() {
 
         <button
           onClick={() => window.location.reload()}
-          className="mt-5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="mt-5 rounded-lg bg-[#102B4E] px-4 py-2 text-sm font-medium text-white hover:bg-[#0B1F38]"
         >
           Try again
         </button>
@@ -486,7 +486,7 @@ export default function StudentDashboard() {
 
         <Link
           href="/student/opportunities"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#102B4E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#0B1F38]"
         >
           <BriefcaseBusiness size={16} />
           Explore opportunities
@@ -550,10 +550,10 @@ export default function StudentDashboard() {
       </section>
 
       {/* SKILL READINESS */}
-      <section className="rounded-xl border border-blue-100 bg-blue-50/70 p-5">
+      <section className="rounded-xl border border-[#E8EEF4] bg-white/70 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#102B4E]">
               <Target size={19} />
             </div>
 
@@ -578,14 +578,14 @@ export default function StudentDashboard() {
 
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-white">
           <div
-            className="h-full rounded-full bg-blue-600 transition-all"
+            className="h-full rounded-full bg-[#102B4E] transition-all"
             style={{ width: `${readiness}%` }}
           />
         </div>
 
         <div className="mt-2 flex justify-between text-xs text-slate-500">
           <span>{data.skills.length} skills recorded</span>
-          <span className="font-semibold text-blue-600">
+          <span className="font-semibold text-[#102B4E]">
             {readiness}%
           </span>
         </div>
@@ -609,7 +609,7 @@ export default function StudentDashboard() {
 
             <Link
               href="/student/opportunities"
-              className="text-xs font-semibold text-blue-600 hover:underline"
+              className="text-xs font-semibold text-[#102B4E] hover:underline"
             >
               View all <ArrowRight className="inline" size={13} />
             </Link>
@@ -622,10 +622,10 @@ export default function StudentDashboard() {
               {data.opportunities.map((item) => (
                 <article
                   key={item.opportunity_id}
-                  className="rounded-lg border border-slate-200 p-4 transition hover:border-blue-200 hover:shadow-sm"
+                  className="rounded-lg border border-slate-200 p-4 transition hover:border-[#DCE5EE] hover:shadow-sm"
                 >
                   <div className="flex gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#102B4E]">
                       <BriefcaseBusiness size={19} />
                     </div>
 
@@ -690,10 +690,10 @@ export default function StudentDashboard() {
               <div
                 className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
                 style={{
-                  background: `conic-gradient(#2563eb ${readiness * 3.6}deg, #e2e8f0 0deg)`,
+                  background: `conic-gradient(#159B8C ${readiness * 3.6}deg, #e2e8f0 0deg)`,
                 }}
               >
-                <div className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-white text-lg font-bold text-blue-600">
+                <div className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-white text-lg font-bold text-[#102B4E]">
                   {readiness}%
                 </div>
               </div>
@@ -721,7 +721,7 @@ export default function StudentDashboard() {
 
             <Link
               href="/student/profile"
-              className="mt-4 block rounded-lg bg-blue-50 px-3 py-2.5 text-center text-xs font-semibold text-blue-600 hover:bg-blue-100"
+              className="mt-4 block rounded-lg bg-white px-3 py-2.5 text-center text-xs font-semibold text-[#102B4E] hover:bg-[#F3F7FA]"
             >
               Update my skills
             </Link>
@@ -734,7 +734,7 @@ export default function StudentDashboard() {
                 Upcoming milestones
               </h2>
 
-              <Award size={18} className="text-blue-500" />
+              <Award size={18} className="text-teal-500" />
             </div>
 
             {data.milestones.length === 0 ? (
@@ -748,7 +748,7 @@ export default function StudentDashboard() {
                     key={milestone.milestone_id}
                     className="flex gap-3"
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#102B4E]">
                       <Clock3 size={15} />
                     </div>
 
@@ -762,7 +762,7 @@ export default function StudentDashboard() {
                           "Your opportunity"}
                       </p>
 
-                      <p className="mt-1 text-[10px] text-blue-600">
+                      <p className="mt-1 text-[10px] text-[#102B4E]">
                         {formatDate(milestone.due_date)}
                       </p>
                     </div>
@@ -789,7 +789,7 @@ export default function StudentDashboard() {
 
           <Link
             href="/student/applications"
-            className="text-xs font-semibold text-blue-600 hover:underline"
+            className="text-xs font-semibold text-[#102B4E] hover:underline"
           >
             View all <ArrowRight className="inline" size={13} />
           </Link>
@@ -821,7 +821,7 @@ export default function StudentDashboard() {
                   </div>
                 </div>
 
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold capitalize text-blue-700">
+                <span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold capitalize text-[#102B4E]">
                   {application.status || "Submitted"}
                 </span>
               </div>
@@ -831,7 +831,7 @@ export default function StudentDashboard() {
       </section>
 
       <p className="text-center text-[11px] text-slate-400">
-        SkillBridge AI · Your next step starts here.
+        MINTskill · Your next step starts here.
       </p>
     </div>
   );
@@ -854,7 +854,7 @@ function StatCard({
   progress?: number;
 }) {
   const colors: Record<string, string> = {
-    blue: "bg-blue-50 text-blue-600",
+    blue: "bg-white text-[#102B4E]",
     green: "bg-emerald-50 text-emerald-600",
     amber: "bg-amber-50 text-amber-600",
     violet: "bg-violet-50 text-violet-600",
@@ -887,7 +887,7 @@ function StatCard({
       {progress !== undefined && (
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-blue-600"
+            className="h-full rounded-full bg-[#102B4E]"
             style={{ width: `${progress}%` }}
           />
         </div>
