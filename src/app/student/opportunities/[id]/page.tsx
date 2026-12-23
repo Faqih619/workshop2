@@ -157,7 +157,7 @@ export default function OpportunityDetailPage() {
         <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center text-sm text-red-600">
           {error || "Opportunity not found."}
         </div>
-        <Link href="/student/opportunities" className="text-sm font-medium text-blue-600 hover:underline">
+        <Link href="/student/opportunities" className="text-sm font-medium text-[#102B4E] hover:underline">
           ← Back to Opportunity Hub
         </Link>
       </div>
@@ -169,7 +169,7 @@ export default function OpportunityDetailPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-12">
       {/* Back Link */}
-      <Link href="/student/opportunities" className="inline-block text-sm font-medium text-blue-600 hover:underline">
+      <Link href="/student/opportunities" className="inline-block text-sm font-medium text-[#102B4E] hover:underline">
         ← Back to Opportunity Hub
       </Link>
 
@@ -177,7 +177,7 @@ export default function OpportunityDetailPage() {
       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl font-bold text-blue-600">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold text-[#102B4E]">
               {opportunity.company.charAt(0)}
             </div>
             <div>
@@ -194,7 +194,7 @@ export default function OpportunityDetailPage() {
                 ? "bg-emerald-600 hover:bg-emerald-700"
                 : isClosed
                 ? "bg-gray-400 cursor-not-allowed"
-                : "bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                : "bg-[#102B4E] hover:bg-[#0B1F38] disabled:opacity-50"
             }`}
           >
             {applied ? "Already Applied" : isClosed ? "Closed" : applying ? "Submitting..." : "Apply Now"}
@@ -289,7 +289,7 @@ export default function OpportunityDetailPage() {
                   <div key={skill.skill_id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-gray-800">{skill.skill_name}</span>
-                      <span className="font-medium text-blue-700">
+                      <span className="font-medium text-[#102B4E]">
                         L{skill.required_level} / 5
                       </span>
                     </div>
@@ -298,7 +298,7 @@ export default function OpportunityDetailPage() {
                         <div
                           key={lvl}
                           className={`h-2 rounded-full ${
-                            lvl <= skill.required_level ? "bg-blue-600" : "bg-gray-200"
+                            lvl <= skill.required_level ? "bg-[#102B4E]" : "bg-gray-200"
                           }`}
                         />
                       ))}
