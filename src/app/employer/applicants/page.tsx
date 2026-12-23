@@ -494,7 +494,7 @@ export default function EmployerApplicantsPage() {
                     setCurrentPage(1);
                   }}
                   className={`border-b-2 pb-3 text-sm font-medium transition cursor-pointer ${active
-                      ? "border-blue-600 text-blue-600"
+                      ? "border-[#102B4E] text-[#102B4E]"
                       : "border-transparent text-slate-500 hover:text-slate-800"
                     }`}
                 >
@@ -517,7 +517,7 @@ export default function EmployerApplicantsPage() {
                 setCurrentPage(1);
               }}
               placeholder="Search student, university, skill, or role..."
-              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#102B4E] focus:ring-2 focus:ring-[#DCE5EE]"
             />
           </div>
 
@@ -528,7 +528,7 @@ export default function EmployerApplicantsPage() {
                 setSelectedOpportunityId(e.target.value);
                 setCurrentPage(1);
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
               aria-label="Filter by opportunity"
             >
               <option value="all">All Opportunities ({applicants.length})</option>
@@ -542,7 +542,7 @@ export default function EmployerApplicantsPage() {
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#102B4E]"
               aria-label="Sort applicants"
             >
               <option value="newest">Newest applied</option>
@@ -601,7 +601,7 @@ export default function EmployerApplicantsPage() {
                     <tr key={record.application_id} className="transition hover:bg-slate-50">
                       <td className="px-3 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#102B4E]">
                             {name.charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0">
@@ -635,7 +635,7 @@ export default function EmployerApplicantsPage() {
                       <td className="px-3 py-4">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {record.ai_score !== null && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#102B4E]">
                               <Sparkles className="h-3 w-3" />
                               {record.ai_score}% AI Match
                             </span>
@@ -669,7 +669,7 @@ export default function EmployerApplicantsPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedApplicant(record)}
-                          className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                          className="rounded-lg bg-[#102B4E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38] cursor-pointer"
                         >
                           View Details
                         </button>
@@ -731,7 +731,7 @@ export default function EmployerApplicantsPage() {
           >
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-base font-bold text-white">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#102B4E] text-base font-bold text-white">
                   {getDisplayName(selectedApplicant).charAt(0).toUpperCase()}
                 </div>
                 <div>
@@ -756,10 +756,10 @@ export default function EmployerApplicantsPage() {
             </div>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-              <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+              <div className="rounded-xl border border-[#E8EEF4] bg-white/60 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-blue-600">
+                    <p className="text-xs font-medium uppercase tracking-wide text-[#102B4E]">
                       Applied Opportunity
                     </p>
                     <p className="mt-1 text-sm font-semibold text-slate-900">
@@ -780,7 +780,7 @@ export default function EmployerApplicantsPage() {
                 </div>
 
                 {selectedApplicant.ai_score !== null && (
-                  <div className="mt-3 flex items-center gap-2 border-t border-blue-100 pt-3 text-xs font-medium text-blue-700">
+                  <div className="mt-3 flex items-center gap-2 border-t border-[#E8EEF4] pt-3 text-xs font-medium text-[#102B4E]">
                     <Sparkles className="h-4 w-4" />
                     AI Compatibility Score: {selectedApplicant.ai_score}%
                   </div>
