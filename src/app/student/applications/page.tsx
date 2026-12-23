@@ -77,7 +77,7 @@ const STATUS_BADGE: Record<
   },
   "under review": {
     label: "Under Review",
-    style: "border-blue-200 bg-blue-50 text-blue-700",
+    style: "border-[#DCE5EE] bg-white text-[#102B4E]",
     icon: <Eye className="h-3.5 w-3.5" />,
   },
   accepted: {
@@ -439,7 +439,7 @@ export default function StudentApplicationsPage() {
           </Link>
           <Link
             href="/student/opportunities"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102B4E] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0B1F38]"
           >
             <Briefcase className="h-4 w-4" />
             Browse Opportunities
@@ -489,20 +489,20 @@ export default function StudentApplicationsPage() {
         <button
           type="button"
           onClick={() => setActiveTab("All")}
-          className="group rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50/75 via-white to-white p-5 text-left shadow-2xs transition hover:border-blue-300 hover:shadow-sm"
+          className="group rounded-2xl border border-[#DCE5EE]/80 bg-gradient-to-br from-white/75 via-white to-white p-5 text-left shadow-2xs transition hover:border-[#B8CADB] hover:shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-blue-900/75">
+            <span className="text-xs font-semibold text-[#102B4E]/75">
               Total applications
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-600 transition group-hover:scale-105">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F7FA] text-[#102B4E] transition group-hover:scale-105">
               <Send className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-3xl font-bold text-blue-950">
+          <p className="mt-3 text-3xl font-bold text-[#102B4E]">
             {applications.length}
           </p>
-          <p className="mt-1.5 text-xs font-medium text-blue-700/80">
+          <p className="mt-1.5 text-xs font-medium text-[#102B4E]/80">
             All submitted opportunities
           </p>
         </button>
@@ -600,7 +600,7 @@ export default function StudentApplicationsPage() {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`border-b-2 pb-3 text-xs font-semibold transition ${isActive
-                  ? "border-blue-600 text-blue-600"
+                  ? "border-[#102B4E] text-[#102B4E]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
                   }`}
               >
@@ -619,7 +619,7 @@ export default function StudentApplicationsPage() {
               placeholder="Search by company or opportunity..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#102B4E] focus:outline-none"
             />
           </div>
         </div>
@@ -636,7 +636,7 @@ export default function StudentApplicationsPage() {
           </div>
         ) : filteredApps.length === 0 ? (
           <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-14 text-center">
-            <Sparkles className="h-8 w-8 text-blue-500" />
+            <Sparkles className="h-8 w-8 text-teal-500" />
             <h3 className="mt-3 text-sm font-semibold text-slate-900">
               No applications found
             </h3>
@@ -647,7 +647,7 @@ export default function StudentApplicationsPage() {
             </p>
             <Link
               href="/student/opportunities"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#102B4E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38]"
             >
               Explore Opportunity Hub
             </Link>
@@ -677,7 +677,7 @@ export default function StudentApplicationsPage() {
                     <tr
                       key={app.application_id}
                       onClick={() => setSelectedAppId(app.application_id)}
-                      className={`cursor-pointer transition ${isSelected ? "bg-blue-50/40" : "hover:bg-slate-50/80"
+                      className={`cursor-pointer transition ${isSelected ? "bg-white/40" : "hover:bg-slate-50/80"
                         }`}
                     >
                       <td className="px-4 py-3.5 font-semibold text-slate-900">
@@ -747,7 +747,7 @@ export default function StudentApplicationsPage() {
                                 }}
                                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
                               >
-                                <UserCheck className="h-3 w-3 text-blue-600" />
+                                <UserCheck className="h-3 w-3 text-[#102B4E]" />
                                 Demo: Approve
                               </button>
                             </>
@@ -841,7 +841,7 @@ export default function StudentApplicationsPage() {
                   <span className="text-slate-300">→</span>
                   <span
                     className={`rounded-lg px-3 py-1.5 font-semibold ${normalizeStatus(spotlightApp.status) !== "submitted"
-                        ? "bg-blue-50 text-blue-700"
+                        ? "bg-white text-[#102B4E]"
                         : "bg-slate-100 text-slate-400"
                       }`}
                   >
@@ -970,7 +970,7 @@ export default function StudentApplicationsPage() {
                 placeholder="e.g., Welcome aboard! Your opportunity track is now active."
                 value={remarksDraft}
                 onChange={(e) => setRemarksDraft(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-[#102B4E] focus:outline-none"
               />
             </div>
 
@@ -986,7 +986,7 @@ export default function StudentApplicationsPage() {
                 type="button"
                 disabled={submittingAction}
                 onClick={() => handleDemoEmployerDecision("Under Review")}
-                className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-xl bg-[#102B4E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0B1F38] disabled:opacity-50"
               >
                 Under Review
               </button>
