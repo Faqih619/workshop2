@@ -208,7 +208,7 @@ export default function HrDashboardPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-slate-500">Active Recruiters</p>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#102B4E]">
               <UserCheck className="h-5 w-5" />
             </div>
           </div>
@@ -268,7 +268,7 @@ export default function HrDashboardPage() {
             </div>
             <Link
               href="/hr/team"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#102B4E] hover:underline"
             >
               Manage Team <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -292,7 +292,7 @@ export default function HrDashboardPage() {
                       <span className="font-mono">{s.staff_no || "—"}</span>
                     </p>
                   </div>
-                  <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-[#102B4E]">
                     {oppCountByRecruiter[s.user_id] ?? 0} listings
                   </span>
                 </li>
@@ -313,7 +313,7 @@ export default function HrDashboardPage() {
             </div>
             <Link
               href="/hr/opportunities"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#102B4E] hover:underline"
             >
               Inspect All <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -362,7 +362,7 @@ export default function HrDashboardPage() {
               </>
             ) : null}
           </span>
-          <Link href="/hr/profile" className="font-semibold text-blue-600 hover:underline">
+          <Link href="/hr/profile" className="font-semibold text-[#102B4E] hover:underline">
             Edit Company Profile →
           </Link>
         </div>
